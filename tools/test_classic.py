@@ -809,6 +809,15 @@ def main():
          str(APP/'core/radio/spectrum.c'),str(APP/'core/radio/fox.c'),str(APP/'core/radio/cw_beacon.c'),
          str(APP/'core/radio/p25search.c'),str(APP/'core/radio/vfox.c')],cwd=host)
     run([OUT/'test_radio_vfox'],cwd=host)
+    # The same with CONFIG_PLUS_UI (radio core only reads it for the P25 TX band, plus_features.prepare_p25_tx_band):
+    # P25 transmits on the radio's whole TX range there
+    argv[argv.index('-o')+1]=str(OUT/'test_radio_vfox_plus')
+    run([*argv,'-DCONFIG_MULTI_WATCH=1','-DCONFIG_P25_SCAN=1','-DCONFIG_SPECTRUM=1','-DCONFIG_FOX=1','-DCONFIG_CW_BEACON=1',
+         '-DCONFIG_P25_SEARCH=1','-DCONFIG_P25_CALLER=1','-DCONFIG_P25_ANY=1','-DCONFIG_VFO_MODES=1','-DCONFIG_YSF=1',
+         '-DCONFIG_NXDN=1','-DCONFIG_DPMR=1','-DCONFIG_DMR_ANY=1','-DCONFIG_PLUS_UI=1','-I'+str(ROOT/'tests/classic'),
+         str(APP/'core/radio/spectrum.c'),str(APP/'core/radio/fox.c'),str(APP/'core/radio/cw_beacon.c'),
+         str(APP/'core/radio/p25search.c'),str(APP/'core/radio/vfox.c')],cwd=host)
+    run([OUT/'test_radio_vfox_plus'],cwd=host)
     # DDM32 Plus satellites' auto track, the radio core's hold (tests/plus/test_sathold_radio.inc): upstream's and
     # Classic's radio suites again with CONFIG_SATELLITES built in, then the hold from a channel and the VFO, refused
     # while busy, TX refused while held, and the radio core's settings save keeping the auto track bits
@@ -843,7 +852,7 @@ def main():
     for ysf_tx in (0,1):
         argv_tx=[a for a in argv if a!='-DCONFIG_MULTI_WATCH=1']
         argv_tx[argv_tx.index('-o')+1]=str(OUT/f'test_radio_ysftx_{ysf_tx}')
-        run([*argv_tx,'-DCONFIG_YSF=1',f'-DCONFIG_YSF_TX={ysf_tx}'],cwd=host)
+        run([*argv_tx,'-DCONFIG_YSF=1',f'-DCONFIG_YSF_TX={ysf_tx}',f'-DCONFIG_PLUS_UI={ysf_tx}'],cwd=host)  # YSF TX keeps the band rule in Plus
         run([OUT/f'test_radio_ysftx_{ysf_tx}'],cwd=host)
     # DM32 Plus separate RX / TX NAC in the radio core (tests/plus/test_p25nac_radio.inc), the VFO's modes built in
     p25nac.radio(argv,ysftx,fixture,['-DCONFIG_MULTI_WATCH=1','-DCONFIG_P25_SCAN=1','-DCONFIG_SPECTRUM=1',

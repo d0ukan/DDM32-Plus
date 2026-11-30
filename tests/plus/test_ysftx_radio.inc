@@ -66,6 +66,8 @@ static void test_plus_ysf_tx(void)
     snprintf(sm.radio_name,sizeof sm.radio_name,"%s","TA1ABC-7");
     sm.view.ch.tx_hz=146500000u+2000000u;		/* 148.5 MHz: outside the P25 / YSF TX bands */
     ysf_refused(TXDENY_BAND);
+    sm.view.ch.tx_hz=159000000u;			/* 159 MHz: P25 transmits there since 1.2.3, YSF still refused */
+    ysf_refused(TXDENY_BAND);
     sm.view.ch=saved;sm.view.ch.rx_only=true;
     ysf_refused(TXDENY_RX_ONLY);
     sm.view.ch=saved;sm.set.tx_inhibit=true;

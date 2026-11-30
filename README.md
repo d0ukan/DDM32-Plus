@@ -11,7 +11,7 @@ P25, DMR, YSF, NXDN, dPMR, APRS, çevrimdışı Türkiye haritası, uydu takibi 
 
 [![Lisans: GPL-3.0-or-later](https://img.shields.io/badge/lisans-GPL--3.0--or--later-blue)](LICENSING.md)
 [![Temel: Open25-DM32](https://img.shields.io/badge/temel-Open25--DM32%20r13-6f42c1)](https://github.com/tylerwatt12/Open25-DM32)
-[![Sürüm: v1.2.2](https://img.shields.io/badge/s%C3%BCr%C3%BCm-v1.2.2-green)](https://github.com/d0ukan/DDM32-Plus/releases/tag/v1.2.2)
+[![Sürüm: v1.2.3](https://img.shields.io/badge/s%C3%BCr%C3%BCm-v1.2.3-green)](https://github.com/d0ukan/DDM32-Plus/releases/tag/v1.2.3)
 
 **Türkçe** · [English](README.en.md)
 
@@ -35,7 +35,7 @@ P25, DMR, YSF, NXDN, dPMR, APRS, çevrimdışı Türkiye haritası, uydu takibi 
 DM-32UV telsizinin içindeki yazılımın yerine geçen, baştan sona Türkçe bir firmware. Telsize P25 dahil birçok dijital
 mod, harita, röle listesi, uydu takibi ve onlarca araç ekler. İngilizce arayüz de seçilebilir.
 
-- **Son sürüm:** [v1.2.2](https://github.com/d0ukan/DDM32-Plus/releases/tag/v1.2.2) (2026-11-27), programlayıcı 3.2.0.
+- **Son sürüm:** [v1.2.3](https://github.com/d0ukan/DDM32-Plus/releases/tag/v1.2.3) (2026-12-01), programlayıcı 3.2.0.
 - **Ne kadar denendi:** v1.0.0'dan beri kararlı sürüm. Her özellik bilgisayarda testlerden geçer, ama **1.0.2'den
   sonraki birçok yenilik telsizde henüz tam denenmedi**. Hangi sürümde neyin telsizde denendiği
   [CHANGELOG.md](CHANGELOG.md) içinde; telsiz test listesi [`docs/plus-radio-test.md`](docs/plus-radio-test.md).

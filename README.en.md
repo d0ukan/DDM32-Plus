@@ -11,7 +11,7 @@ P25, DMR, YSF, NXDN, dPMR, APRS, an offline map of Turkey, satellite tracking an
 
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSING.md)
 [![Based on Open25-DM32](https://img.shields.io/badge/based%20on-Open25--DM32%20r13-6f42c1)](https://github.com/tylerwatt12/Open25-DM32)
-[![Release: v1.2.2](https://img.shields.io/badge/release-v1.2.2-green)](https://github.com/d0ukan/DDM32-Plus/releases/tag/v1.2.2)
+[![Release: v1.2.3](https://img.shields.io/badge/release-v1.2.3-green)](https://github.com/d0ukan/DDM32-Plus/releases/tag/v1.2.3)
 
 [Türkçe](README.md) · **English**
 
@@ -35,7 +35,7 @@ P25, DMR, YSF, NXDN, dPMR, APRS, an offline map of Turkey, satellite tracking an
 Replacement firmware for the DM-32UV handheld. It adds many digital modes including P25, a map, a repeater list,
 satellite tracking and dozens of tools. The radio runs in Turkish by default; English can be chosen.
 
-- **Latest release:** [v1.2.2](https://github.com/d0ukan/DDM32-Plus/releases/tag/v1.2.2) (2026-11-27), programmer 3.2.0.
+- **Latest release:** [v1.2.3](https://github.com/d0ukan/DDM32-Plus/releases/tag/v1.2.3) (2026-12-01), programmer 3.2.0.
 - **How well tested:** a stable line since v1.0.0. Every feature passes host tests, but **many changes after 1.0.2 have
   not yet been fully tried on a radio**. [CHANGELOG.md](CHANGELOG.md) says per release what ran on a radio; the radio
   test list is [`docs/plus-radio-test.md`](docs/plus-radio-test.md).

@@ -307,7 +307,7 @@ traffic) open. Build 7c90427b (artifacts/plus-20261117c) is installed but its ne
 | PX5 | Dual watch (and multi-watch) with the P25 channel; PX1's emergency call | the pane / row names it "ACİL DURUM TG101 ID<id>" |
 | PX6 | **TX (the other radio): as PX1.** If the other radio is a Motorola (or any radio sending vendor link control words, e.g. talker alias): a 20 s call, compared with the build before | no 0.36 s dropouts every few superframes (an LDU1 with such an LC used to mute its superframe); the alias itself is not shown (not built) |
 | PX7 | `tools/plus_txdiag.py --health` after PX1-PX6 | no crash record; `tasks.free.ui` about as before (368 B in the stack check), P25 worker stack as before |
-| CM1 | P25 CH_MODE 2 build: channel list / zones with the channels 18-21 ("159.64375" ...) | they appear as P25: editor NAC "$293 = 659", talkgroup 1 (19, 20: 612), P25 Radio ID 1; on them the P25 receiver runs (P25 traffic with NAC $293 on those frequencies is heard; the owner's other radio is heard only if set to NAC $293, i.e. "659" on a decimal-entry radio); PTT there refused (outside Plus's P25 TX bands) |
+| CM1 | P25 CH_MODE 2 build: channel list / zones with the channels 18-21 ("159.64375" ...) | they appear as P25: editor NAC "$293 = 659", talkgroup 1 (19, 20: 612), P25 Radio ID 1; on them the P25 receiver runs (P25 traffic with NAC $293 on those frequencies is heard; the owner's other radio is heard only if set to NAC $293, i.e. "659" on a decimal-entry radio); PTT there refused until 1.2.2 (outside Classic's P25 TX bands); since 1.2.3 it transmits on 159.64375 MHz with NAC $293: dummy load only, or set them RX only |
 | CM2 | Channel 18: editor, change nothing or e.g. the name, Save; reopen | still P25, NAC $293, TG 1, ID 1 (now stored in Plus's own P25 record, 0xA5); channels 19-21 untouched |
 | CM3 | Optional, read only (its own approval for the serial read): a two-pass backup, then the PC app's codeplug view with `pcapp-codeplug.diff` applied | channel 18 shows CH_MODE 0xA5, 19-21 CH_MODE 0x02 "(CH_MODE 2 biçimi)", all four P25 NAC $293 = 659 |
 | LW8 | **TRANSMITS on the APRS frequency (144.800 MHz): needs the owner's approval for this step; an emergency position is relayed by digipeaters and shown as "Emergency" on aprs.fi, so test only where that is acceptable (e.g. path None into a dummy load with a second receiver, or agreed with the local APRS operators).** APRS SOS chosen, callsign and a position set, 5 min, no keys | at 5:30 the alarm; one Mic-E emergency packet (the second receiver decodes it), then "SOS position sent"; Tools > APRS shows SOS "On, next m:ss"; a key (not PTT): toast "SOS off", Tools > APRS shows SOS Off, no further packets |
@@ -1084,3 +1084,14 @@ No transmit. Uses the owner's own codeplug (about 27 channels, 13 P25 tags). Com
 | CL2 | Hold Down through the whole list, then Up | each move follows the key, no stutter |
 | CL3 | Change a P25 channel's NAC / TG with the programmer, then open Channels and Home on it | the new values are shown and used at once |
 | CL4 | Power off and on, open Channels | same list, same values |
+
+## P25 TX on the whole TX range (1.2.3)
+
+Transmit only into a dummy load and only where licensed. Each PTT is a separate owner step.
+
+| Row | Do | Expect |
+|---|---|---|
+| PB1 | A P25 channel at 159.000 MHz (valid NAC / TG / ID, RX only Off), dummy load, short PTT; watch with a second receiver or SDR | it transmits (no "outside band" refusal); the second radio decodes the NAC / TG |
+| PB2 | Same channel with RX only On | refused "This channel is RX only", nothing keyed |
+| PB3 | P25 in the VFO at 159.000 MHz, PTT into the dummy load | transmits as on the channel |
+| PB4 | **No PTT.** Tools > Heard: OK on a P25 call heard outside 144-148 / 420-450 MHz (tunes the VFO with its NAC / TG) | the VFO is not RX only: a PTT here would transmit on that system (as DMR already did); confirm only the display, then leave the VFO |

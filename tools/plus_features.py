@@ -176,6 +176,7 @@ def prepare(transform, install):
     prepare_fm_decoders(transform, install)
     prepare_scanx(transform, install)
     prepare_ysf_tx(transform, install)
+    prepare_p25_tx_band(transform)
     prepare_misc(transform, install)
     prepare_cw_rx(transform, install)
     prepare_rpt_prov(transform)
@@ -5432,6 +5433,20 @@ def prepare_ysf_tx(transform, install):
         ('\tcase TXDENY_SFR_RPT: return TR("Pick a user channel to talk");\n',
          '\tcase TXDENY_SFR_RPT: return TR("Pick a user channel to talk");\n'
          '#if CONFIG_YSF_TX\n\tcase TXDENY_NO_CALL: return TR("Settings > My radio");\n#endif\n'),
+    ])
+
+
+def prepare_p25_tx_band(transform):
+    """P25 transmit on the radio's whole TX range (owner decision 2026-11-30): Classic refuses P25 TX outside
+    144-148 / 420-450 MHz (TXDENY_BAND); DM32 Plus drops that rule for P25, so P25 transmits wherever FM and DMR do
+    (board_in_band: 136-174 / 400-480 MHz). Every other gate stays (RX only, TX inhibit, battery, busy lockout, the
+    channel time-out). YSF transmit (CONFIG_YSF_TX, own builds only) keeps the 144-148 / 420-450 MHz rule. Behind
+    CONFIG_PLUS_UI: a Classic tree keeps Classic's rule."""
+    transform('core/radio/radio_sm.c', [
+        ('#if CONFIG_P25_CHANNELS\n\t    || (codeplug_mode_p25(ch->mode) &&\n'
+         '\t        !((ch->tx_hz > 144000000u && ch->tx_hz < 148000000u) ||\n',
+         '#if CONFIG_P25_CHANNELS\n\t    || (codeplug_mode_p25(ch->mode) && (!CONFIG_PLUS_UI || codeplug_mode_ysf(ch->mode)) &&\n'
+         '\t        !((ch->tx_hz > 144000000u && ch->tx_hz < 148000000u) ||\n'),
     ])
 
 

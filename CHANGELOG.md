@@ -3,6 +3,21 @@
 DDM32 Plus is a fork of Open25-DM32 Classic (r13) for the Baofeng DM-32UV. See the disclaimer in
 [README.md](README.md) before installing anything.
 
+## v1.2.3 (2026-12-01)
+
+Host-tested only; not yet run on the radio (docs/plus-radio-test.md PB1 ... PB3). The programmer stays 3.2.0.
+
+- **P25 transmits on the radio's whole TX range** (owner's request: P25 tests into a dummy load at 159 MHz). Classic
+  allowed P25 TX only in 144-148 / 420-450 MHz and refused PTT elsewhere ("outside band"); P25 now transmits wherever
+  FM and DMR do, 136-174 / 400-480 MHz. Every other check stays: RX only, TX inhibit, battery, busy lockout, a valid
+  NAC / talkgroup / unit ID, the channel time-out. A P25 channel outside the amateur bands that is not RX only now
+  really transmits on PTT; set it RX only if it must not. Unchanged on purpose: APRS beacons, DOTA, cross-band and
+  saved finds keep the amateur bands; the channel editor still starts a new channel outside them as RX only and asks
+  "Enable TX?". Transmit only where you are licensed to (docs/plus.md "P25 TX on the radio's whole TX range").
+  **Before installing:** existing P25 channels outside the amateur bands whose record allows TX (e.g. imported
+  159 MHz channels) and a VFO tuned from Tools > Heard to a heard P25 call (its NAC / talkgroup) now transmit on
+  PTT, as DMR already did; set such channels RX only or keep PTT off them.
+
 ## v1.2.2 (2026-11-27)
 
 Host-tested only; not yet run on the radio (docs/plus-radio-test.md IR1 ... IR8). The programmer stays 3.2.0.

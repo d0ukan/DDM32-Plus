@@ -2630,8 +2630,8 @@ Third round (owner, 2026-11-17): 1 DMR scanner, 2 DMR any CC/TG/TS, 3 call histo
   TXDENY_AM as in the air band. The board's `rx_am` has no frequency limit besides the bands; whether the FD6818's AM
   demodulator works on UHF / 2 m is for the radio (VX9). **TX gates** (`vfox_fix`, then `radio_sm_tx_check`
   unchanged): P25 only with a NAC (not Any; since `CONFIG_P25_TXNAC` the TX NAC, else the RX NAC), a talkgroup and a
-  unit ID (`codeplug_p25_valid`), and only in 144-148 /
-  420-450 MHz; YSF, NXDN, dPMR and AM receive only; DMR CC / TS Any refused (TXDENY_MODE) as on a channel.
+  unit ID (`codeplug_p25_valid`), on the radio's TX range (since 2026-11-30; Classic: only 144-148 /
+  420-450 MHz); YSF, NXDN, dPMR and AM receive only; DMR CC / TS Any refused (TXDENY_MODE) as on a channel.
   **Multi-watch / dual watch**: a VFO slot in a native mode is tuned, held and handed to the native receiver exactly
   like a channel slot (the P25 hold, the give back). Every letter A..F may be a VFO: A / B use upstream's two VFOs
   (saved as before), C..F one more each (VFOs 2..5, RAM only: `vfox_slot_t`, 32 B, in `radio_sm_t`; while one is in
@@ -2762,8 +2762,8 @@ Third round (owner, 2026-11-17): 1 DMR scanner, 2 DMR any CC/TG/TS, 3 call histo
   RX, hear every talkgroup, no talkgroup, or no unit ID (the derivative then sends the radio's DMR ID; Plus wants it
   set). Since `CONFIG_P25_TXNAC` (separate RX / TX NAC, below) a TX NAC unlike RX is kept as the channel's TX NAC
   and no longer makes it RX only (RX Any with the derivative's default TX $293 transmits with $293, as the
-  derivative does); the other three cases stay RX only. The owner's four: P25, NAC $293, TG 1 / 612 / 612 / 1, ID 1, TX allowed by the record (159 MHz is outside
-  Plus's P25 TX bands, 144-148 / 420-450 MHz, so PTT is refused there anyway). **Nothing is written**: reading changes
+  derivative does); the other three cases stay RX only. The owner's four: P25, NAC $293, TG 1 / 612 / 612 / 1, ID 1, TX allowed by the record (until 2026-11-30 PTT was refused at
+  159 MHz by the P25 TX bands; since "P25 TX on the whole TX range" it transmits there with NAC $293). **Nothing is written**: reading changes
   no byte; the data chip is not touched by any tool. Saving such a channel on the radio (channel editor Save, or
   saving temporary changes) writes it as a Plus P25 record (0xA5, NAC in CH_CC / CH_RX_GROUP, tone words 0xFFFF):
   that is `codeplug_openfw_encode`'s only P25 format, and an edit is the user's choice; the derivative's TX NAC (when
@@ -2807,8 +2807,8 @@ Third round (owner, 2026-11-17): 1 DMR scanner, 2 DMR any CC/TG/TS, 3 call histo
       The CH_MODE 2 rows show the TX NAC there instead of making the channel RX only.
   - **TX rule** (`codeplug_p25_valid`): a P25 channel transmits when the effective TX NAC is not Any ($F7E / $F7F),
     and it has a talkgroup and a unit ID; otherwise only RX only is valid. So RX Any + TX $659 transmits with $659,
-    and RX Any with "same" still only listens. The P25 TX bands (144-148 / 420-450 MHz) and every other gate are
-    unchanged (`radio_sm_tx_check`).
+    and RX Any with "same" still only listens. Every other gate is
+    unchanged (since 2026-11-30 P25 has no band rule of its own: the radio's TX range) (`radio_sm_tx_check`).
   - **Transmitter**: `native_lab.c` arms the channel worker with `p25_lab_set_channel(RX NAC, ...)`, then
     `p25_lab_set_tx_nac(effective TX NAC)`. The receive (`p25_lab_channel_rx`) filters on the RX NAC (Any = every
     NAC). The live transmission (`p25_lab.c live_run`) builds its `p25_call` with the TX NAC, so the NID of the HDU,
@@ -2879,8 +2879,7 @@ Third round (owner, 2026-11-17): 1 DMR scanner, 2 DMR any CC/TG/TS, 3 call histo
   FN 0 / FT 1 sub-header with CSD3 and 2 IMBE frames, 5 IMBE frames a frame after it, terminator; DG-ID from the
   channel; Dev bit 0) through P25's live path (`ysf_live_run`: the same mic FIFO, encoder, blocks, preamble, sealing
   block, time-out, lease and drain); the callsign is the radio name's (as the CW beacon's), else PTT is refused
-  ("Radio name must be a callsign", TXDENY_NO_CALL); all of P25's gates apply (inhibit, RX only, 144-148 / 420-450
-  MHz, battery, busy lockout); without the switch a YSF channel is refused (TXDENY_MODE) and the worker refuses a YSF
+  ("Radio name must be a callsign", TXDENY_NO_CALL); all of P25's gates apply plus the 144-148 / 420-450 MHz rule P25 itself dropped on 2026-11-30 (inhibit, RX only, battery, busy lockout); without the switch a YSF channel is refused (TXDENY_MODE) and the worker refuses a YSF
   transmission. Also: YSF receive names the caller from a header (VW calls showed none). Switch off in the Plus
   preset until the owner approves on-air tests; `--feature YSF_TX=y` builds it: FLASH 788,512 -> 791,112 B (+2,600),
   RAM 208,472 -> 208,480 B (+8, the callsign); the default build (switch off) 788,784 B (+272: the header callsign on
@@ -3255,7 +3254,7 @@ I30-*, I33-* in plus-radio-test.md):
   **P25**: the NAC found (TX NAC Same as RX), Normal squelch (every talkgroup on that NAC: "TG Any"), the talkgroup
   heard kept as the TX talkgroup. **Rule for TX**: RX only unless a talkgroup was heard (the system's own, from a voice
   call's link control), our own P25 unit ID is known (the radio's default, `codeplug_p25_unit_id(0)`; the editor's
-  Radio ID "Default"), the frequency is in 144-148 / 420-450 MHz (the editor's outside-band rule) and in the radio's
+  Radio ID "Default"), the frequency is in 144-148 / 420-450 MHz (the channel editor's outside-band rule for saved channels, not a P25 TX rule) and in the radio's
   TX bands; never with NAC $F7E / $F7F. That is `codeplug_p25_valid`'s own rule (TX needs a talkgroup and an ID) made
   safe: a found system is not ours, and the source ID heard is the other radio's, never used as ours. **DMR**: the
   colour code found (Any when none was named), the one slot seen (Any when both or none), RX group list Any, no TX
@@ -4990,7 +4989,7 @@ receiver before the fix):
 
 Not changed: the ring's order, dwell, hold, wait and looks, Busy, the P25 hand-over to the native receiver on a
 signal and its give back by the zone scan's rules, talk back with 2 channels, the native P25 transmitter itself, the
-TX checks (`radio_sm_tx_check`, the P25 TX bands). One receiver: a call on one letter is missed while the receiver is
+TX checks (`radio_sm_tx_check`). One receiver: a call on one letter is missed while the receiver is
 on another (the ring's limit, above).
 
 **Host tests** (`tests/plus/test_mwatch_radio.inc`, run without and with the faster ring by `tools/test_classic.py`
@@ -5617,3 +5616,16 @@ merge, a drive without flapping, when a refresh is due; the radio core's hooks i
 `tests/plus/test_airwatch_radio.inc` (FM / DMR letters, PTT on the held and waited-on letter, replacement refused under
 a call, a zone scan during it), `tests/plus/test_ui_air.c` (the ring with labels, stop, moving, none / one, GPS, air
 scan, map pack changes, DOTA; English and Turkish). Host-tested only (docs/plus-radio-test.md AS1 ... AS12).
+
+## P25 TX on the radio's whole TX range (2026-11-30)
+
+Owner decision 2026-11-30: P25 transmits wherever FM and DMR do, the radio's TX range 136-174 / 400-480 MHz
+(`board_in_band`). Classic's rule (P25 TX only 144-148 / 420-450 MHz, `TXDENY_BAND`) is gone in Plus
+(`plus_features.prepare_p25_tx_band`, behind `CONFIG_PLUS_UI`: a Classic tree keeps it). Every other gate is unchanged:
+RX only, TX inhibit, battery, busy lockout, a valid NAC / talkgroup / unit ID, the channel time-out, the marine VFO
+rule. YSF transmit (own builds only) keeps the 144-148 / 420-450 MHz rule. Unchanged on purpose: APRS beacons, DOTA,
+cross-band, saved finds (RX only outside the amateur bands) and the channel editor's "Enable TX?" default.
+Consequence: a P25 channel outside the amateur bands that is not RX only now really transmits on PTT (the owner's four
+imported 159 MHz derivative channels, NAC $293, included). Tests: tests/plus/test_vfox_radio.inc (159 MHz allowed with
+CONFIG_PLUS_UI, refused without; 481 MHz refused in both), the YSF TX suite with CONFIG_PLUS_UI=1 (148.5 MHz refused).
+Radio test: PB1 in docs/plus-radio-test.md. Cost: FLASH about 0 B, RAM 0.

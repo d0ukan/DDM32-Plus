@@ -119,8 +119,12 @@ static void test_vfox_p25(void)
     CHECK(classic_live && classic_live->config.mode == NT_TRANSMIT && classic_live->config.frequency_hz == 145575000);
     p.arg = 0; CHECK(native_lab_request(&sm, &p) == 1 && !sm.ptt);
     vx_pump(6);
-    /* Out of band for P25 TX (the 70 cm / 2 m rule) */
-    vx_apply(160000000, RADIO_MODE_P25, 0x456, 99, 3101234);
+    /* Outside 144-148 / 420-450 MHz: DM32 Plus has no P25 band rule (owner decision 2026-11-30), the radio's own
+       TX range decides (159.000 MHz transmits, as FM and DMR do) */
+    vx_apply(159000000, RADIO_MODE_P25, 0x456, 99, 3101234);
+    CHECK(radio_sm_tx_check(&sm) == (CONFIG_PLUS_UI ? TXDENY_NONE : TXDENY_BAND));	/* Classic keeps its rule */
+    vx_apply(146000000, RADIO_MODE_P25, 0x456, 99, 3101234);
+    sm.view.ch.tx_hz = 481000000;	/* outside the radio's TX range: refused in every build */
     CHECK(radio_sm_tx_check(&sm) == TXDENY_BAND);
     /* Back to FM with the quick mode cycle's request: the native receiver lets go, the FM path is tuned */
     vx_request(RREQ_MODE, RADIO_MODE_FM);

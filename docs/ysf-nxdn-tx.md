@@ -140,7 +140,7 @@ vocoder here runs the DMR half rate (EHR-compatible) only.
   own RX only flag (`codeplug.c`, `codeplug_p25_valid`); `radio_sm_tx_check`: a YSF channel is refused with
   `TXDENY_MODE` without the switch, with `TXDENY_NO_CALL` ("Radio name must be a callsign" / "Settings > My radio",
   existing strings) when the radio name holds no callsign. Every P25 gate applies unchanged: TX inhibit, RX only,
-  the P25 TX bands 144-148 / 420-450 MHz (amateur), battery, busy lockout, the channel time-out, the modem lease,
+  the 144-148 / 420-450 MHz rule (amateur; YSF only since 2026-11-30, P25 itself transmits on the radio's whole TX range), battery, busy lockout, the channel time-out, the modem lease,
   stall and drain timers. The VFO (round-3 job "vfox") goes through the same `radio_sm_tx_check`.
 - Default: `CONFIG_YSF_TX=n` in `tools/build_radiofoundry.py`'s Plus preset.
 
