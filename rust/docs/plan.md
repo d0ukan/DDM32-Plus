@@ -176,6 +176,11 @@ pages"; `tests/parity.rs`, screenshots, a11y and hidpi passes extended):
 - Done 2026-11-21 (third run): keyboard order, Enter on the primary button, screen reader names, 150 % / 200 %
   scaling (tests `a11y.rs`, `hidpi.rs`; README "Keyboard, screen readers, high DPI"). Still to try by hand: Narrator,
   Orca and VoiceOver on real desktops.
+- Done 2026-12-17: the window no longer closes without a word when OpenGL fails (a friend's PC, 3.2.0):
+  `src/startup.rs` relaunches with the software renderer, keeps it (`logs/software-renderer`, also after a crash in
+  the first seconds via `logs/renderer-probe`), logs to `logs/startup.log` / `logs/crash.log` and shows a Windows
+  message box when nothing works (README "Window does not open / software renderer"). Fake-tested; the software path
+  was started for real here, the failure path only with fakes. Still to see on the friend's PC.
 - A first real run on the owner's radio, one approved step at a time, compared with the C# program (backup byte
   compare first, then plan, then install), following firmware/docs/plus-radio-test.md.
 
