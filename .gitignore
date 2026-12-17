@@ -801,3 +801,10 @@ __pycache__/
 # Channels list speed: the codeplug settings check cache (branch chlag, tools/plus_chlag.py)
 !/tools/plus_chlag.py
 !/tests/plus/test_kv_cache.c
+
+# Web flasher (GitHub Pages, docs/web-flasher-plan.md): update only over an installed DDM32 Plus
+!/docs/web-flasher-plan.md
+!/web/
+!/web/**
+/web/releases/
+/web/node_modules/

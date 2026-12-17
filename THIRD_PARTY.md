@@ -76,3 +76,20 @@ The Windows program (C#, .NET 10, WPF) is GPL-3.0-or-later. Its published single
 
 Data packs are built on the user's PC from files the user downloads (RadioID.net's `user.csv`, the State's AIP
 pages); nothing of them is in this repository, a release or the program.
+
+## The web updater (`web/`)
+
+The browser updater is GPL-3.0-or-later, except these files and portions derived from RadioFoundry's web flasher
+(`site/static/js/flasher/`, pin `dfbaf20c`, MIT, The RadioFoundry Authors; full notice in
+`LICENSES/RadioFoundry-MIT.txt`), which keep their MIT notice and SPDX line:
+
+| File | Derived from |
+| --- | --- |
+| `web/js/bytes.js` | `bytes.js` |
+| `web/js/lz4.js` | `lz4.js` |
+| `web/js/zip.js` | `zip.js` (hardened: bounds, CRC, duplicate and encrypted members refused) |
+| `web/test/zipwrite.js` | `zip.js` `zip()` and `lz4.js` `encodeBlock()` (tests only) |
+| `web/js/transport.js`, `web/js/monitor.js` | portions of `link.js` and `stub.js` (marked in each file) |
+| `web/assets/ram-monitor.bin` | the RadioFoundry RAM monitor, byte-identical to `rust/crates/ddm32-core/data/ram-monitor.bin` (MIT, see `rust/THIRD_PARTY.md`) |
+
+The page uses no third-party JavaScript packages and loads nothing from other sites.

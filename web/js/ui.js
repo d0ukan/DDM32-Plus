@@ -1,0 +1,409 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// The page: one button per step, Turkish and English, a log the user can save. Round 1 is read only: connect, enter
+// the loader, read twice, check, choose firmware, show the plan, finish. No network except the site's own files
+// (the RAM monitor and releases/), no telemetry. All radio logic is in flow.js and the modules under it.
+
+import { sha256, toHex } from "./bytes.js";
+import { checkLive, planFor, ReadOnlySession } from "./flow.js";
+import { checkedMonitorImage, openGuardedSerial, requestCablePort, serialErrorCode, serialSupported } from "./guard.js";
+import { errorText, getLang, setLang, t } from "./i18n.js";
+import { CURRENT, PUBLIC_KEY_ID, hasWebCryptoEd25519, sigName, verifyManifest } from "./manifest.js";
+import { openPackage } from "./package.js";
+import { fetchSiteBytes, loadReleaseSet } from "./releases.js";
+
+const $ = (id) => document.getElementById(id);
+
+const state = {
+	monitor: null,		// the pinned monitor image
+	releases: { releases: [], entries: [], skipped: [] },
+	extraEntries: [],	// entries of hand-picked manifests (for check 6)
+	port: null,
+	session: null,
+	live: null,
+	liveSha: "",
+	build: null,
+	pkg: null,
+	busy: false,
+	wakeLock: null,
+	logLines: [],
+	status: {},			// step id -> [{key, params, level} | {text, level}]
+};
+
+// ---- log and status ------------------------------------------------------------------------------------------------
+
+function log(line) {
+	const ts = new Date().toISOString().slice(11, 23);
+	state.logLines.push(`${ts} ${line}`);
+	const el = $("log");
+	el.textContent = state.logLines.join("\n");
+	el.scrollTop = el.scrollHeight;
+}
+
+function say(step, key, params = {}, level = "info", { replace = false } = {}) {
+	if (replace || !state.status[step]) state.status[step] = [];
+	state.status[step].push({ key, params, level });
+	renderStatus(step);
+	if (key) log(`[${step}] ${t(key, resolve(params))}`);
+}
+
+// a parameter given as {tkey} is itself a text, rendered in the current language
+const resolve = (params) => Object.fromEntries(Object.entries(params || {}).map(([k, v]) => [k, v && typeof v === "object" && "tkey" in v ? (v.tkey ? t(v.tkey) : "") : v]));
+
+function sayError(step, e) {
+	if (!state.status[step]) state.status[step] = [];
+	state.status[step].push({ error: e, level: "error" });
+	renderStatus(step);
+	log(`[${step}] ERROR ${e?.code || ""}: ${e?.message || e}`);
+}
+
+function clearStatus(step) {
+	state.status[step] = [];
+	renderStatus(step);
+}
+
+function renderStatus(step) {
+	const el = $(step);
+	if (!el) return;
+	el.replaceChildren(...(state.status[step] || []).map((s) => {
+		const d = document.createElement("div");
+		d.className = s.level;
+		d.textContent = s.error ? t("error_prefix") + errorText(s.error) : s.text ?? t(s.key, resolve(s.params));
+		return d;
+	}));
+}
+
+function renderTexts() {
+	document.documentElement.lang = getLang();
+	for (const el of document.querySelectorAll("[data-t]")) el.textContent = t(el.dataset.t);
+	$("lang").textContent = t("lang_switch");
+	$("keyid").textContent = t("key_id", { id: PUBLIC_KEY_ID });
+	for (const step of Object.keys(state.status)) renderStatus(step);
+	renderBundled();
+}
+
+// ---- busy, wake lock, hidden tab, leaving -------------------------------------------------------------------------
+
+async function busy(on) {
+	state.busy = on;
+	for (const id of ["connect", "radiooff", "read", "check", "usebundled", "plan", "finish", "files"]) $(id).disabled = on || $(id).dataset.enabled !== "1";
+	if (on && "wakeLock" in navigator && !state.wakeLock) {
+		try { state.wakeLock = await navigator.wakeLock.request("screen"); } catch { state.wakeLock = null; }
+	}
+	if (!on && state.wakeLock) {
+		try { await state.wakeLock.release(); } catch { /* released */ }
+		state.wakeLock = null;
+	}
+}
+
+function enable(id, on = true) {
+	$(id).dataset.enabled = on ? "1" : "0";
+	$(id).disabled = !on || state.busy;
+}
+
+document.addEventListener("visibilitychange", async () => {
+	if (document.hidden && state.busy) {
+		$("hidden").hidden = false;
+		log("WARNING: the tab went to the background during a radio step");
+	}
+	if (!document.hidden) {
+		$("hidden").hidden = true;
+		if (state.busy && !state.wakeLock && "wakeLock" in navigator) {
+			try { state.wakeLock = await navigator.wakeLock.request("screen"); } catch { /* no lock */ }
+		}
+	}
+});
+
+window.addEventListener("beforeunload", (ev) => {
+	if (state.busy) {
+		ev.preventDefault();
+		ev.returnValue = t("busy_leave");
+		return t("busy_leave");
+	}
+	return undefined;
+});
+
+// Runs a step with busy on; errors go to the step's status
+async function step(stepId, fn) {
+	await busy(true);
+	try {
+		await fn();
+	} catch (e) {
+		sayError(stepId, e);
+		if (e?.code === "lost" || state.port?.isLost?.()) onLost();
+		else if (state.session && ["st2", "st3"].includes(stepId)) {
+			say(stepId, "power_cycle_after", {}, "warning");
+			// the loader may already run (the guard then refuses a second load): start again from "connect", which
+			// closes this port first
+			if (state.port?.guard?.monitor) enable("radiooff", false);
+			enable("connect", true);
+		}
+	} finally {
+		await busy(false);
+	}
+}
+
+function onLost() {
+	say("st7", "lost_text", {}, "error");
+	for (const id of ["radiooff", "read", "check", "plan", "finish"]) enable(id, false);
+	enable("connect", true);
+	state.session = null;
+	// release the port, so that a new connection can open it again
+	const p = state.port;
+	state.port = null;
+	p?.close().catch(() => {});
+}
+
+// ---- startup ---------------------------------------------------------------------------------------------------------
+
+async function start() {
+	renderTexts();
+	let ok = true;
+	if (!window.isSecureContext) {
+		say("env", "env_insecure", {}, "error");
+		ok = false;
+	}
+	if (!serialSupported()) {
+		say("env", "env_no_serial", {}, "error");
+		ok = false;
+	}
+	if (ok) say("env", "env_ok", {}, "ok");
+	if (!("showSaveFilePicker" in window)) say("env", "env_no_picker", {}, "info");
+	const wc = await hasWebCryptoEd25519();
+	say("env", "env_ed25519", { wc: { tkey: wc ? "env_ed25519_wc" : "" } }, "info");
+	try {
+		state.monitor = await checkedMonitorImage(await fetchSiteBytes("assets/ram-monitor.bin"));
+		say("env", "monitor_loaded", {}, "ok");
+	} catch (e) {
+		sayError("env", e);
+		ok = false;
+	}
+	try {
+		state.releases = await loadReleaseSet(fetchSiteBytes, { log });
+		const z = state.releases.releases.reduce((a, r) => a + r.zips.length, 0);
+		say("env", "releases_loaded", { n: state.releases.releases.length, z }, "ok");
+	} catch (e) {
+		log(`releases: ${e.message}`);
+		say("env", "releases_missing", {}, "warning");
+	}
+	renderBundled();
+	enable("connect", ok);
+	enable("files", true);
+}
+
+function renderBundled() {
+	const sel = $("bundled");
+	const items = state.releases.releases.flatMap((r) => r.manifest.firmware.filter((e) => r.zips.includes(e.file)).map((e) => ({ r, e })));
+	sel.replaceChildren(...(items.length ? items : [null]).map((it, i) => {
+		const o = document.createElement("option");
+		o.value = String(i);
+		o.textContent = it ? `${it.e.version} (${it.e.channel}, ${it.r.manifest.created_utc.slice(0, 10)})` : t("no_bundled");
+		return o;
+	}));
+	sel.disabled = !items.length;
+	state.bundledItems = items;
+}
+
+// ---- steps -------------------------------------------------------------------------------------------------------------
+
+$("lang").addEventListener("click", () => {
+	setLang(getLang() === "tr" ? "en" : "tr");
+	renderTexts();
+});
+
+$("connect").addEventListener("click", () => step("st1", async () => {
+	clearStatus("st1");
+	if (state.port) {
+		try { await state.port.close(); } catch { /* closed */ }
+		state.port = null;
+	}
+	let serialPort;
+	try {
+		serialPort = await requestCablePort({ showAll: $("showall").checked });
+	} catch (e) {
+		throw Object.assign(e, { code: serialErrorCode(e) || e.code });
+	}
+	try {
+		state.port = await openGuardedSerial(serialPort, state.monitor, log);
+	} catch (e) {
+		throw Object.assign(e, { code: serialErrorCode(e) || e.code });
+	}
+	state.port.onLost((why) => {
+		log(`connection lost: ${why}`);
+		onLost();
+	});
+	state.session = new ReadOnlySession(state.port, state.monitor, { log });
+	say("st1", "connected", {}, "ok");
+	enable("radiooff", true);
+	enable("connect", false);
+}));
+
+$("radiooff").addEventListener("click", () => step("st2", async () => {
+	clearStatus("st2");
+	say("st2", "now_power_on", {}, "warning");
+	const pr = $("pr2");
+	pr.hidden = false;
+	await state.session.enter({
+		waitMs: 120000,
+		onProgress: (done, total) => {
+			pr.max = total;
+			pr.value = done;
+		},
+	});
+	const { clockHz } = await state.session.configure();
+	const chips = await state.session.identifyChips();
+	say("st2", "monitor_ready", { mhz: (clockHz / 1e6).toFixed(0), prog: chips.progmem, data: chips.q128 }, "ok");
+	enable("radiooff", false);
+	enable("read", true);
+	enable("finish", true);
+}));
+
+$("read").addEventListener("click", () => step("st3", async () => {
+	clearStatus("st3");
+	const pr = $("pr3");
+	pr.hidden = false;
+	pr.max = 3;
+	let last = -1;
+	const { live, sha256: sha } = await state.session.readProgramTwice((pass, done, total) => {
+		pr.value = pass - 1 + done / total;
+		const pct = Math.floor((done * 100) / total);
+		if (Math.floor(pct / 25) !== last) {
+			last = Math.floor(pct / 25);
+			log(t("reading", { pass, pct }));
+		}
+	});
+	state.live = live;
+	state.liveSha = sha;
+	say("st3", "read_ok", { sha }, "ok");
+	const data = await state.session.dataCrcs((done, total) => { pr.value = 2 + done / total; });
+	say("st3", "data_ok", { sha: data.sha256.slice(0, 16) }, "ok");
+	enable("save", true);
+	enable("read", false);
+	enable("check", true);
+}));
+
+$("save").addEventListener("click", async () => {
+	if (!state.live) return;
+	const d = new Date();
+	const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-${String(d.getHours()).padStart(2, "0")}${String(d.getMinutes()).padStart(2, "0")}`;
+	const name = `ddm32-program-flash-${stamp}.bin`;
+	try {
+		await saveBytes(name, state.live, "application/octet-stream", ".bin");
+		say("st3", "saved", { name }, "ok");
+		log(`saved read: ${name}, SHA-256 ${state.liveSha}`);
+	} catch (e) {
+		if (e?.name !== "AbortError") sayError("st3", e);
+	}
+});
+
+async function saveBytes(name, bytes, type, ext) {
+	if ("showSaveFilePicker" in window) {
+		const h = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: name, accept: { [type]: [ext] } }] });
+		const w = await h.createWritable();
+		await w.write(bytes);
+		await w.close();
+		return;
+	}
+	const url = URL.createObjectURL(new Blob([bytes], { type }));
+	const a = document.createElement("a");
+	a.href = url;
+	a.download = name;
+	a.click();
+	setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+$("check").addEventListener("click", () => step("st4", async () => {
+	clearStatus("st4");
+	const r = await checkLive(state.live, [...state.releases.entries, ...state.extraEntries]);
+	state.build = r.build;
+	say("st4", "check_ok", { tag: r.slotTag, version: r.build.version, release: r.build.release || "" }, "ok");
+	enable("usebundled", !!state.bundledItems?.length);
+	updatePlanButton();
+}));
+
+function updatePlanButton() {
+	enable("plan", !!(state.build && state.pkg));
+}
+
+async function chooseTarget(open) {
+	clearStatus("st5");
+	clearStatus("st6");
+	state.pkg = null;
+	const pkg = await open();
+	state.pkg = pkg;
+	say("st5", "target_ok", { version: pkg.entry.version, channel: pkg.entry.channel, sha: pkg.entry.application_sha256.slice(0, 16) }, "ok");
+	const notes = getLang() === "en" ? pkg.entry.notes.en : pkg.entry.notes.tr;
+	if (notes) state.status.st5.push({ text: notes, level: "info" });
+	renderStatus("st5");
+	updatePlanButton();
+}
+
+$("usebundled").addEventListener("click", () => step("st5", async () => {
+	const it = state.bundledItems[Number($("bundled").value)];
+	if (!it) return;
+	await chooseTarget(async () => openPackage({
+		zipBytes: await fetchSiteBytes(`releases/${it.r.dir}/${it.e.file}`),
+		manifestBytes: it.r.manifestBytes,
+		sigBytes: it.r.sigBytes,
+	}));
+}));
+
+$("files").addEventListener("change", () => step("st5", async () => {
+	const files = [...$("files").files];
+	const by = (pred) => files.find(pred);
+	const zipF = by((f) => f.name.toLowerCase().endsWith(".zip"));
+	const manF = by((f) => f.name === CURRENT.manifestName);
+	const sigF = by((f) => f.name === sigName(CURRENT));
+	if (!manF || !sigF) {
+		say("st5", "manual_need", {}, "warning", { replace: true });
+		return;
+	}
+	const read = async (f) => new Uint8Array(await f.arrayBuffer());
+	const manifestBytes = await read(manF), sigBytes = await read(sigF);
+	// the hand-picked manifest also counts for recognising the installed build (check 6)
+	const m = await verifyManifest(manifestBytes, sigBytes, CURRENT);
+	for (const e of m.firmware) if (!state.extraEntries.some((x) => x.application_sha256 === e.application_sha256)) state.extraEntries.push({ ...e, release: m.release, legacy: false });
+	say("st5", "manual_added", { release: m.release }, "info", { replace: true });
+	if (!zipF) return;
+	await chooseTarget(async () => openPackage({ zipBytes: await read(zipF), manifestBytes, sigBytes }));
+}));
+
+$("plan").addEventListener("click", () => step("st6", async () => {
+	clearStatus("st6");
+	const { plan, warnings } = await planFor(state.live, state.pkg, state.build);
+	for (const w of warnings) say("st6", w.code, w.params, w.level === "danger" ? "danger" : w.level === "warn" ? "warning" : "info");
+	if (!plan.changedSectors) {
+		say("st6", "plan_none", {}, "ok");
+	} else {
+		const h = (x) => x.toString(16).toUpperCase();
+		say("st6", "plan_summary", { n: plan.sectors.length, first: h(plan.sectors[0]), last: h(plan.sectors.at(-1)), boot: { tkey: plan.bootAreaUnchanged ? "yes" : "no" }, slot: { tkey: plan.codecSlotUnchanged ? "yes" : "no" } }, "info");
+		if (plan.entrySectorForced) say("st6", "plan_forced", {}, "info");
+		say("st6", "plan_order", {}, "info");
+		log(`plan: ${plan.steps.map((s) => `${s.op} 0x${h(s.addr)}`).join(", ")}`);
+		log(`target application SHA-256 ${plan.targetApplicationSha256}`);
+	}
+	say("st6", "plan_round2", {}, "warning");
+}));
+
+$("finish").addEventListener("click", () => step("st7", async () => {
+	if (state.port) await state.port.close();
+	state.port = null;
+	state.session = null;
+	for (const id of ["radiooff", "read", "check", "plan", "finish"]) enable(id, false);
+	enable("connect", true);
+	say("st7", "finish_text", {}, "ok", { replace: true });
+}));
+
+$("savelog").addEventListener("click", async () => {
+	const text = state.logLines.join("\n") + "\n";
+	const name = `ddm32-web-log-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, "")}.txt`;
+	try {
+		await saveBytes(name, new TextEncoder().encode(text), "text/plain", ".txt");
+	} catch (e) {
+		if (e?.name !== "AbortError") log(`log not saved: ${e.message}`);
+	}
+});
+
+// keep the hash helpers reachable for the log of a saved read
+export { sha256, toHex };
+
+start().catch((e) => log(`start failed: ${e?.message || e}`));
