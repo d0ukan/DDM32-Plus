@@ -7,18 +7,16 @@
 // Rust host (rust/crates/ddm32-core/src/radio/port.rs, monitor.rs) relies on; ByteStream gives both: readExact(n, ms)
 // returns what arrived by an explicit deadline, clear() drops what is buffered, drain(ms) drops what still streams in
 // until the line was quiet that long. The port is fixed at 115200 8N1 with DTR and RTS low (port.rs:149-165); there is
-// no way to change the baud rate here. Only js/guard.js may create or hold a transport: every frame goes through its
-// allow-list first (tests/structure.test.js checks that no other module imports this one).
+// no way to change the baud rate here. The open options and the signals come from link-config.js, the one place for
+// connection parameters. Only js/install-gate.js may create or hold a transport: every frame goes through its write
+// gate and read-only allow-list first (tests/structure.test.js checks that no other module imports this one).
 
 import { concat, sleep } from "./bytes.js";
 import { FlashError } from "./errors.js";
+import { CABLE_FILTERS, SERIAL_OPTIONS, SIGNALS_AFTER_OPEN } from "./link-config.js";
 
-export const BAUD = 115200;
-// WCH CH340 / CH341 cables (rust/crates/ddm32-core/src/radio/port.rs:253 cable_ports)
-export const CABLE_FILTERS = [
-	{ usbVendorId: 0x1A86, usbProductId: 0x7523 },
-	{ usbVendorId: 0x1A86, usbProductId: 0x5523 },
-];
+export const BAUD = SERIAL_OPTIONS.baudRate;
+export { CABLE_FILTERS };
 
 const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
 
@@ -141,7 +139,7 @@ export function serialErrorCode(e) {
 
 // The browser's port chooser: CH340 cables only, or every port when showAll (some drivers report other IDs)
 export async function requestCablePort({ showAll = false } = {}) {
-	return showAll ? navigator.serial.requestPort() : navigator.serial.requestPort({ filters: CABLE_FILTERS });
+	return showAll ? navigator.serial.requestPort() : navigator.serial.requestPort({ filters: CABLE_FILTERS.map((f) => ({ ...f })) });
 }
 
 export class SerialTransport extends ByteStream {
@@ -154,9 +152,9 @@ export class SerialTransport extends ByteStream {
 		this.onDisconnect = () => this.markLost("the USB cable was unplugged");
 	}
 
-	// 115200 8N1, no flow control, DTR and RTS low. Chrome's default 255-byte buffer is too small for a 64 KB burst.
+	// 115200 8N1, no flow control, DTR and RTS low (link-config.js)
 	static async open(port, log = () => {}) {
-		const opts = { baudRate: BAUD, dataBits: 8, stopBits: 1, parity: "none", flowControl: "none", bufferSize: 65536 };
+		const opts = { ...SERIAL_OPTIONS };
 		try {
 			await port.open(opts);
 		} catch (e) {
@@ -168,13 +166,13 @@ export class SerialTransport extends ByteStream {
 		}
 		const s = new SerialTransport(port, log);
 		try {
-			await port.setSignals({ dataTerminalReady: false, requestToSend: false });
+			await port.setSignals({ ...SIGNALS_AFTER_OPEN });
 		} catch (e) {
 			await port.close().catch(() => {});
 			throw e;
 		}
 		// The transport takes the port's writer for its whole life: while it is open nothing else in the page can get
-		// a writer for this port (getWriter() on a locked stream throws), so the guard stays the only way out
+		// a writer for this port (getWriter() on a locked stream throws), so the write gate stays the only way out
 		try {
 			s.writer = port.writable.getWriter();
 		} catch (e) {

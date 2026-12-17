@@ -355,7 +355,7 @@ export async function verifyManifest(data, sigBytes, schema = CURRENT, hexKey = 
 // ---- check 17: version and format warnings (pc/ddm32_app/releases.py compatibility warnings) ------------------------
 
 // current: the manifest entry of the installed build (identifyBuild), or null; target: the chosen entry.
-// [{level: "info" | "warn" | "danger", code, params}]; a "danger" needs a second confirmation (round 2)
+// [{level: "info" | "warn" | "danger", code, params}]; a downgrade or a "danger" needs an extra confirmation
 export function compatibility(current, target) {
 	const out = [];
 	if (target.channel === "beta") out.push({ level: "warn", code: "compat_beta", params: {} });
@@ -382,5 +382,9 @@ export function compatibility(current, target) {
 }
 
 export const needsSecondConfirm = (warnings) => warnings.some((w) => w.level === "danger");
+
+// Check 17 in the write step: a downgrade, or any "danger" (a format going back, data from a newer version), needs an
+// extra confirmation on top of the two every write needs
+export const needsExtraConfirm = (warnings) => warnings.some((w) => w.level === "danger" || w.code === "compat_downgrade");
 
 export { toHex };

@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The Web Serial transport against a mock SerialPort (no real port): open options and signals, the writer held for
 // the transport's whole life (nothing else in the page can write to the port), close releasing both streams; and the
-// GuardedPort's read-only view of its guard.
+// GatedPort's read-only view of its gate.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { GuardedPort, ROM_REPLY, ReadOnlyGuard } from "../js/guard.js";
+import { ROM_REPLY } from "../js/guard.js";
+import { GatedPort, InstallGate } from "../js/install-gate.js";
 import { SerialTransport } from "../js/transport.js";
 import { monitorImage } from "./session.js";
 
@@ -71,11 +72,11 @@ test("SerialTransport: a port still open in this page is closed and opened again
 	await s.close();
 });
 
-test("GuardedPort: the page sees a read-only view of the guard; setLimit takes only real capacities", async () => {
+test("GatedPort: the page sees a read-only view of the gate; setLimit takes only real capacities", async () => {
 	const img = await monitorImage();
 	const sent = [];
 	const stream = { write: async (d) => { sent.push(d); }, close: async () => {}, lost: false, lostReason: "" };
-	const port = new GuardedPort(stream, await ReadOnlyGuard.create(img));
+	const port = new GatedPort(stream, await InstallGate.create(img));
 	const view = port.guard;
 	assert.ok(Object.isFrozen(view));
 	assert.equal(view.blocks, undefined);

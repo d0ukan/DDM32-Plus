@@ -9,13 +9,15 @@
 // reads, flash reads in 16-sector packs (raw / LZ4 / blank, every sector checked against the radio's CRC-32, read
 // again when it does not match) and the op 0x07 CRC re-compare after each full read.
 //
-// Read only: this host has no poke, no write-enable, no erase, no program and no restart. Every frame goes out
-// through a GuardedPort (guard.js), whose allow-list refuses anything else anyway.
+// Read only: this host has no poke, no write-enable, no erase, no program and no restart. Those live only in
+// install-gate.js, which drives this host's generic request() with its own fixed frames. Every frame goes out through
+// a GatedPort (install-gate.js), whose write gate and read-only allow-list refuse anything else anyway.
 
 import { be16, be32, concat, crc32, filled, find, hexSpaced, sleep, sum8, u32be, u32le, ascii } from "./bytes.js";
 import { FlashError, dumpError, frameError } from "./errors.js";
 import { decodeBlock } from "./lz4.js";
 import { LOAD_ADDR, ROM_BLOCK, ROM_REPLY, SSI_DATA, SSI_PROG } from "./guard.js";
+import { ROM_TIMING } from "./link-config.js";
 
 export const SECTOR = 4096, WINDOW = 16, PACK = 16;
 export const OK = 0x05, BAD_SUM = 0x0A, BAD_OP = 0x0B, TOO_LONG = 0x0E;
@@ -35,11 +37,10 @@ export const MEM = {
 	q128: { base: SSI_DATA, cs: 18, size: 0x1000000, name: "data flash" },
 };
 
+// The ROM entry values come from link-config.js (the one place for connection parameters); the rest are the Rust
+// host's read timings
 export const DEFAULT_TIMING = {
-	romRepeatMs: 30,		// the greeting answer goes out this often once the user switched the radio on
-	romRepeatAfterMs: 150,	// and on for this long after the greeting was seen
-	romAckMs: 1000,
-	helloWithinMs: 3000,
+	...ROM_TIMING,
 	timerSpanMs: 300,
 	drainQuietMs: 400,
 	firstRecordMs: 3000,
@@ -76,7 +77,7 @@ export function checkUnivLoad(image, load = LOAD_ADDR) {
 const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
 
 export class MonitorHost {
-	// port: a GuardedPort (guard.js) or, in tests, anything with the same read/send methods
+	// port: a GatedPort (install-gate.js) or, in tests, anything with the same read/send methods
 	constructor(port, { log = () => {}, retries = 3, timing = {} } = {}) {
 		this.port = port;
 		this.log = log;
@@ -179,13 +180,13 @@ export class MonitorHost {
 		return dumpError("rom_late", `the radio's boot ROM stopped waiting before the answer reached it (received ${hexSpaced(got.subarray(0, 16))})`);
 	}
 
-	// After waitForRom answered: the line quiet, then the pinned image in 256-byte blocks (3 tries each, a write to a fixed
-	// RAM address), then the start command (not repeated) and HELLO within 3 s
+	// After waitForRom answered: the line quiet, then the pinned image in 256-byte blocks (blockAttempts tries each, a
+	// write to a fixed RAM address), then the start command (not repeated) and HELLO within helloWithinMs
 	async loadThroughRom(image, progress = () => {}) {
 		checkUnivLoad(image, LOAD_ADDR);
-		await sleep(50);
+		await sleep(this.t.settleMs);
 		let reply = this.port.take(1 << 20);
-		for (let quiet = 0, until = now() + 1500; quiet < 100 && now() < until; quiet += 10) {
+		for (let quiet = 0, until = now() + this.t.quietMaxMs; quiet < this.t.quietMs && now() < until; quiet += 10) {
 			await sleep(10);
 			if (this.port.peek().length) {
 				reply = concat(reply, this.port.take(1 << 20));
@@ -209,7 +210,7 @@ export class MonitorHost {
 			const payload = concat(be32(LOAD_ADDR + i * ROM_BLOCK), Uint8Array.of(0, 0, 0, 0x40), padded.subarray(i * ROM_BLOCK, (i + 1) * ROM_BLOCK));
 			const frame = concat(Uint8Array.of(0x02, 0x18, sum8(payload), 0x03), payload);
 			let ok = false, got = null;
-			for (let attempt = 0; attempt < 3 && !ok; attempt++) {
+			for (let attempt = 0; attempt < this.t.blockAttempts && !ok; attempt++) {
 				this.port.clear();
 				await this.port.send(frame);
 				({ ok, got } = await this.romAck(frame, this.t.romAckMs));

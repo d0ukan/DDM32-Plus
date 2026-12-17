@@ -1,22 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The transport guard of the web flasher, ported from the Rust ReadOnlyPort (rust/crates/ddm32-core/src/radio/
+// The read-only allow-list of the web flasher, ported from the Rust ReadOnlyPort (rust/crates/ddm32-core/src/radio/
 // guards.rs:11-181; dm32_readonly_backup.ReadOnlyPort; Radio/Guards.cs): every frame that goes out is checked first, and
 // a refused frame never reaches the port.
 //
 // Before the monitor runs only the boot ROM greeting reply, the exact blocks of the pinned RAM monitor and its start
 // command (only after every block went out) pass. Then only HELLO, the timer read, the DM32 board configuration, JEDEC
 // reads, bounded flash reads, and sector CRCs / sector reads inside the identified flash. There is no write, erase,
-// poke, reboot, GPIO, baud change or RF command in this allow-list: round 1 of the web flasher is read only. Round 2
-// adds the write gate (the Rust InstallPort, guards.rs:197-430) here, in this module, and nowhere else.
+// poke, reboot, GPIO, baud change or RF command in this allow-list. The write gate (install-gate.js, the Rust
+// InstallPort, guards.rs:197-430) puts its fixed plan frames, the status read while writing and the verified restart
+// frames on top of this list; every other frame still has to pass here.
 //
-// This module is the only one that imports transport.js and the only holder of a transport: the monitor host gets a
-// GuardedPort, which has no unguarded write.
+// This module holds no port: install-gate.js is the only module that opens the serial transport.
 
 import { be32, concat, sha256, sum8, u32be } from "./bytes.js";
 import { FlashError } from "./errors.js";
-import { SerialTransport, CABLE_FILTERS, requestCablePort, serialErrorCode, serialSupported } from "./transport.js";
-
-export { CABLE_FILTERS, requestCablePort, serialErrorCode, serialSupported };
 
 export const RAM_MONITOR_SHA256 = "eae5b98615d67ba465061c84a5fb209a902333dc700671ce4ca69a05eb4aaee9";
 export const RAM_MONITOR_SIZE = 7784;
@@ -142,54 +139,4 @@ export class ReadOnlyGuard {
 		}
 		throw refused(`Monitor operation 0x${op.toString(16)} refused by read-only transport`);
 	}
-}
-
-// The only path from the monitor host to the cable: send() checks every frame with the guard first
-export class GuardedPort {
-	constructor(stream, guard) {
-		// private: no other module can reach the raw stream's write or change the guard's allow-list (its blocks,
-		// its monitor flag); the page sees only a read-only view of the guard and its setLimit
-		let raw = stream;
-		Object.defineProperty(this, "guard", {
-			get: () => Object.freeze({
-				monitor: guard.monitor,
-				counts: Object.freeze({ ...guard.counts }),
-				limits: Object.freeze({ ...guard.limits }),
-				setLimit: (m, bytes) => guard.setLimit(m, bytes),
-			}),
-		});
-		Object.defineProperty(this, "send", {
-			value: async (data) => {
-				const kind = guard.validate(data);
-				if (!raw) throw new FlashError("lost", "the serial port is closed", { kind: "lost" });
-				await raw.write(data);
-				guard.counts[kind] = (guard.counts[kind] || 0) + 1;
-				return kind;
-			},
-		});
-		// read side
-		this.readExact = (n, ms) => raw.readExact(n, ms);
-		this.clear = () => raw.clear();
-		this.drain = (ms) => raw.drain(ms);
-		this.take = (n) => raw.take(n);
-		this.peek = () => raw.buf;
-		this.waitData = (ms) => raw.waitData(ms);
-		this.isLost = () => !raw || raw.lost;
-		this.lostReason = () => (raw ? raw.lostReason : "the serial port is closed");
-		this.onLost = (h) => raw.onLost(h);
-		this.close = async () => {
-			if (!raw) return;
-			const r = raw;
-			raw = null;
-			await r.close();
-		};
-		Object.freeze(this);
-	}
-}
-
-// Opens the chosen Web Serial port (115200 8N1, DTR/RTS low) behind the read-only guard
-export async function openGuardedSerial(serialPort, monitorImage, log = () => {}) {
-	const guard = await ReadOnlyGuard.create(monitorImage);
-	const stream = await SerialTransport.open(serialPort, log);
-	return new GuardedPort(stream, guard);
 }

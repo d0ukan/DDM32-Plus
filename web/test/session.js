@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// A read-only session against the simulated radio, with short timeouts so the error paths run fast.
+// An update session against the simulated radio, with short timeouts so the error paths run fast.
 
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { GuardedPort, ReadOnlyGuard } from "../js/guard.js";
-import { ReadOnlySession } from "../js/flow.js";
+import { GatedPort, InstallGate } from "../js/install-gate.js";
+import { UpdateSession } from "../js/flow.js";
 import { FakeRadio } from "./fake-radio.js";
 import { makeData, program, releaseApp } from "./helpers.js";
 
-export const FAST = { timerSpanMs: 30, drainQuietMs: 20, firstRecordMs: 400, nextRecordMs: 300, requestMs: 150, helloWithinMs: 600, romAckMs: 200 };
+export const FAST = { timerSpanMs: 30, drainQuietMs: 20, firstRecordMs: 400, nextRecordMs: 300, requestMs: 150, helloWithinMs: 600, romAckMs: 200, eraseLimitMs: 150, programLimitMs: 60 };
 
 let monitor = null;
 export async function monitorImage() {
@@ -20,11 +20,11 @@ export async function monitorImage() {
 export async function makeSession({ prog = null, inject = {}, timing = {} } = {}) {
 	const image = await monitorImage();
 	const fake = new FakeRadio(prog || program(releaseApp("1.0.0")), makeData(), { monitorImage: image, inject });
-	const guard = await ReadOnlyGuard.create(image);
-	const port = new GuardedPort(fake, guard);
+	const gate = await InstallGate.create(image);
+	const port = new GatedPort(fake, gate);
 	const logs = [];
-	const session = new ReadOnlySession(port, image, { log: (s) => logs.push(s), timing: { ...FAST, ...timing } });
-	return { fake, port, guard, session, logs };
+	const session = new UpdateSession(port, image, { log: (s) => logs.push(s), timing: { ...FAST, ...timing } });
+	return { fake, port, gate, session, logs };
 }
 
 // Up to the chosen step: "enter", "configure", "chips", "read", "data"

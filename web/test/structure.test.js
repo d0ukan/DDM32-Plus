@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Source checks on web/: only the guard reaches the serial transport, only the transport writes to the port, no
-// builder of a write, erase, program, poke, restart or sector-write frame exists in round 1, network use is limited
-// to the site's own files, every error code has a Turkish and English text, and every file carries its SPDX line.
+// Source checks on web/: only the write gate (install-gate.js) reaches the serial transport and builds or sends a write,
+// erase, program, status or restart frame; only the transport writes to the port; the connection parameters live in
+// link-config.js only; network use is limited to the site's own files; every error code has a Turkish and English
+// text; every file carries its SPDX line.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -21,31 +22,109 @@ async function sources(dir) {
 // the code without comments and strings is not needed: the checks look at code shapes that comments do not hold
 const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
 
-test("only guard.js imports the serial transport; only transport.js touches the port's streams", async () => {
+const GATE = "install-gate.js";
+const importsOf = (src, mod) => {
+	const out = [];
+	for (const m of src.matchAll(new RegExp(`import\\s*\\{([^}]*)\\}\\s*from\\s*["']\\./${mod.replace(".", "\\.")}["']`, "g"))) out.push(...m[1].split(",").map((x) => x.trim()).filter(Boolean));
+	return out;
+};
+
+test("only install-gate.js imports the serial transport or makes a gate; only transport.js touches the port's streams", async () => {
 	const js = await sources(JS);
 	for (const [n, s] of Object.entries(js)) {
-		if (n !== "guard.js") assert.ok(!/from\s+["']\.\/transport\.js["']/.test(s), `${n} imports transport.js`);
+		if (n !== GATE) {
+			assert.ok(!/from\s+["']\.\/transport\.js["']/.test(s), `${n} imports transport.js`);
+			assert.ok(!/new\s+(GatedPort|InstallGate)\b|InstallGate\.create/.test(code(s)), `${n} makes a gated port or a gate`);
+		}
+		if (n !== GATE && n !== "guard.js") assert.ok(!/\bReadOnlyGuard\b/.test(code(s)), `${n} uses the allow-list directly`);
 		if (n !== "transport.js") {
 			assert.ok(!/\.(writable|readable)\b/.test(code(s)), `${n} uses a port stream`);
 			assert.ok(!/getWriter|navigator\.serial/.test(code(s)), `${n} reaches the serial API`);
 		}
 	}
+	// what the other modules may take from the gate module: the page opens a port, the session runs the plan
+	assert.deepEqual(importsOf(js["ui.js"], GATE).sort(), ["openGatedSerial", "requestCablePort", "serialErrorCode", "serialSupported"]);
+	assert.deepEqual(importsOf(js["flow.js"], GATE).sort(), ["prepareInstall", "restartRadio", "runInstall"]);
+	for (const [n, s] of Object.entries(js)) if (!["ui.js", "flow.js", GATE].includes(n)) assert.deepEqual(importsOf(s, GATE), [], `${n} imports the gate module`);
+	// the connection parameters live in one place
+	assert.ok(!/import/.test(code(js["link-config.js"])), "link-config.js is plain data");
+	for (const [n, s] of Object.entries(js)) {
+		if (n === "link-config.js") continue;
+		const c = code(s);
+		assert.ok(!/baudRate\s*:/.test(c), `${n} sets a baud rate`);
+		assert.ok(!/dataTerminalReady|requestToSend/.test(c), `${n} sets the modem lines`);
+		assert.ok(!/romRepeatMs\s*:|romAckMs\s*:|helloWithinMs\s*:/.test(c), `${n} has its own ROM timing`);
+	}
+	// the gate keeps its plan and the writer private: no export of the map of gates, no getter of the stream
+	const gate = code(js[GATE]);
+	assert.ok(!/export\s+(const|let|var)\s+GATES/.test(gate));
+	assert.ok(!/export\s*\{[^}]*\bGATES\b/.test(gate));
+	assert.ok(!/(this|port)\.(raw|stream|writer|gate)\s*=/.test(gate), "the gated port exposes its stream or gate");
 });
 
-test("no write, erase, program, status, poke, restart or sector-write frame is built anywhere in web/js", async () => {
+test("write, erase, program, status, poke and restart frames are built and sent only in install-gate.js", async () => {
 	const js = await sources(JS);
 	for (const [n, raw] of Object.entries(js)) {
+		if (n === GATE) continue;
 		const s = code(raw);
 		assert.ok(!/packet\(\s*(0x0?3|3|0x0?E|14|0x0?4|4|0x0?6|6|0x0?8|8)\s*[,)]/.test(s), `${n} builds a poke/write op`);
-		assert.ok(!/\b(poke|eraseSector|programPage|writeEnable|writeSector|restart|softReset)\s*\(/i.test(s), `${n} has a write helper`);
+		assert.ok(!/\b(poke|eraseSector|programPage|writeEnable|writeSector|writeCmd|sendPlanned|readStatus|waitReady|restart|softReset|reset_chip)\s*\(/i.test(s), `${n} has a write helper`);
+		assert.ok(!/\b(spiPacket|restartFrames|lastCheck|STATUS_FRAME|RESTART_REGISTERS|InstallGate|GATES)\b/.test(s), `${n} uses a write builder of the gate`);
+		assert.ok(!/0x(11000000|1100005C|11000030|14010000|14010010|18007EF4|5ADA7200|54464F53)\b/i.test(s), `${n} names a restart register`);
 		for (const m of s.matchAll(/\.spi\(\s*[^,]+,\s*Uint8Array\.of\(\s*(0x[0-9A-Fa-f]+)/g)) {
 			assert.ok(["0x9F", "0x03"].includes(m[1].toUpperCase().replace("0X", "0x")), `${n} sends SPI command ${m[1]}`);
 		}
 	}
 	const mon = code(js["monitor.js"]);
-	assert.ok(/\.spi\(\s*memory,\s*Uint8Array\.of\(0x9F\)/.test(mon) || /Uint8Array\.of\(0x9F\)/.test(mon));
+	assert.ok(/Uint8Array\.of\(0x9F\)/.test(mon));
 	assert.ok(!/Uint8Array\.of\(\s*(0x06|0x05|0x20|0x02|0xD8|0x52|0xC7|0x60|0x01)\s*[,)]/.test(mon.replace(/Uint8Array\.of\(0x02, (op|0x18|0x1B)/g, "")), "monitor.js builds a flash write/status command");
 	for (const op of ["0x03", "0x0E"]) assert.ok(!new RegExp(`OP_\\w+\\s*=\\s*${op}\\b`).test(mon), `monitor.js names op ${op}`);
+
+	// inside the gate: only ops 0x05 (SPI) and 0x03 (the restart registers); only 06, 05, 20, 02; no data-chip selector;
+	// no chip or block erase; every request it makes goes out with retries 0
+	const gate = code(js[GATE]);
+	const ops = [...gate.matchAll(/packet\(\s*(0x[0-9A-Fa-f]+|\d+)\s*,/g)].map((m) => Number(m[1]));
+	assert.deepEqual([...new Set(ops)].sort(), [0x03, 0x05]);
+	assert.ok(!/\bSSI_DATA\b|\b0x140A0000\b|\b0x12\b/i.test(gate), "the gate names the data chip's selector");
+	assert.ok(!/\b0x(60|C7|D8|52|01|B9|AB)\b/i.test(gate), "the gate names another flash command");
+	assert.match(gate, /WREN = 0x06, RDSR = 0x05, SE = 0x20, PP = 0x02/);
+	const requests = gate.match(/\.request\(/g) || [];
+	const zero = gate.match(/\.request\([^;]*\{\s*retries:\s*0\s*\}\)/g) || [];
+	assert.ok(requests.length >= 3);
+	assert.equal(zero.length, requests.length, "a request in the gate without retries 0");
+	// write timing as tools.rs: erase 3 s, page program 1 s
+	assert.match(gate, /eraseLimitMs: 3000, programLimitMs: 1000/);
+});
+
+// A name called but never declared or imported (a rename the page missed throws only in the browser, at that click)
+const CALL_GLOBALS = new Set(("if for while switch catch function return typeof await new super import export async String Number Boolean Array " +
+	"Object Math Date JSON Promise Error TypeError RangeError Uint8Array Uint32Array Uint16Array DataView ArrayBuffer Map Set WeakMap Symbol BigInt " +
+	"parseInt parseFloat isNaN isFinite setTimeout clearTimeout setInterval clearInterval setImmediate queueMicrotask structuredClone fetch atob " +
+	"btoa TextEncoder TextDecoder Blob URL encodeURIComponent decodeURIComponent console crypto performance navigator window document " +
+	"requestAnimationFrame alert confirm DecompressionStream").split(" "));
+function undeclaredCalls(raw) {
+	const s = code(raw).replace(/`(?:\\.|[^`\\])*`|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '""');
+	const decl = new Set();
+	const ids = (x) => [...(x || "").matchAll(/[A-Za-z_$][\w$]*/g)].map((m) => m[0]);
+	for (const m of s.matchAll(/import\s*\{([^}]*)\}/g)) for (const x of m[1].split(",")) decl.add(x.trim().split(/\s+as\s+/).at(-1));
+	for (const m of s.matchAll(/\b(?:function\*?|class)\s+([\w$]+)/g)) decl.add(m[1]);
+	for (const m of s.matchAll(/\b(?:const|let|var)\s+([^=;]+?)\s*(?:=|;|\bof\b|\bin\b)/g)) ids(m[1]).forEach((x) => decl.add(x));
+	for (const m of s.matchAll(/\(([^()]*)\)\s*=>|([\w$]+)\s*=>/g)) ids(m[1] || m[2]).forEach((x) => decl.add(x));
+	for (const m of s.matchAll(/\bfunction\*?\s*[\w$]*\s*\(([^)]*)\)/g)) ids(m[1]).forEach((x) => decl.add(x));
+	for (const m of s.matchAll(/^\s*(?:static\s+)?(?:async\s+)?([\w$]+)\s*\([^)]*\)\s*\{/gm)) decl.add(m[1]);
+	for (const m of s.matchAll(/([\w$]+)\s*=(?![=>])/g)) decl.add(m[1]);
+	const bad = new Set();
+	for (const m of s.matchAll(/(?<![.\w$])([A-Za-z_$][\w$]*)\s*\(/g)) if (!decl.has(m[1]) && !CALL_GLOBALS.has(m[1])) bad.add(m[1]);
+	return [...bad];
+}
+
+test("the page and the gate call only names they declare or import", async () => {
+	const js = await sources(JS);
+	for (const n of ["ui.js", "install-gate.js", "guard.js", "image.js", "manifest.js", "package.js", "releases.js", "bytes.js"]) {
+		assert.deepEqual(undeclaredCalls(js[n]), [], `${n} calls an undeclared name`);
+	}
+	// the check itself finds a missed rename
+	assert.deepEqual(undeclaredCalls(`import { openGatedSerial } from "./install-gate.js";\nconst p = await openGuardedSerial(x);`), ["openGuardedSerial"]);
 });
 
 test("network: the page fetches only its own files; no telemetry", async () => {

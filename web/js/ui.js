@@ -1,12 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The page: one button per step, Turkish and English, a log the user can save. Round 1 is read only: connect, enter
-// the loader, read twice, check, choose firmware, show the plan, finish. No network except the site's own files
-// (the RAM monitor and releases/), no telemetry. All radio logic is in flow.js and the modules under it.
+// The page: one button per step, Turkish and English, a log the user can save. Connect, enter the loader, read twice,
+// check, choose firmware, fix the plan, write and verify (a red warning, "I understand", a second confirmation, and an
+// extra one for a downgrade), restart, finish. No network except the site's own files (the RAM monitor and
+// releases/), no telemetry. All radio logic is in flow.js and the modules under it; this page never sees the port's
+// writer or the write gate's plan (install-gate.js).
 
 import { sha256, toHex } from "./bytes.js";
-import { checkLive, planFor, ReadOnlySession } from "./flow.js";
-import { checkedMonitorImage, openGuardedSerial, requestCablePort, serialErrorCode, serialSupported } from "./guard.js";
+import { UpdateSession } from "./flow.js";
+import { checkedMonitorImage } from "./guard.js";
+import { openGatedSerial, requestCablePort, serialErrorCode, serialSupported } from "./install-gate.js";
 import { errorText, getLang, setLang, t } from "./i18n.js";
+import { ROM_TIMING } from "./link-config.js";
 import { CURRENT, PUBLIC_KEY_ID, hasWebCryptoEd25519, sigName, verifyManifest } from "./manifest.js";
 import { openPackage } from "./package.js";
 import { fetchSiteBytes, loadReleaseSet } from "./releases.js";
@@ -24,6 +28,12 @@ const state = {
 	build: null,
 	pkg: null,
 	busy: false,
+	writing: false,		// erase/program running: leaving the page now can leave the radio unable to start
+	writesStarted: false,
+	verified: false,
+	restarted: false,
+	prepared: null,
+	recovery: null,		// the i18n key of the recovery text shown, if any
 	wakeLock: null,
 	logLines: [],
 	status: {},			// step id -> [{key, params, level} | {text, level}]
@@ -77,15 +87,19 @@ function renderTexts() {
 	for (const el of document.querySelectorAll("[data-t]")) el.textContent = t(el.dataset.t);
 	$("lang").textContent = t("lang_switch");
 	$("keyid").textContent = t("key_id", { id: PUBLIC_KEY_ID });
+	if (state.recovery) $("recoverytext").textContent = t(state.recovery);
 	for (const step of Object.keys(state.status)) renderStatus(step);
 	renderBundled();
 }
 
 // ---- busy, wake lock, hidden tab, leaving -------------------------------------------------------------------------
 
+const BUTTONS = ["connect", "radiooff", "read", "check", "usebundled", "plan", "understood", "extra", "write", "restart", "finish", "files"];
+const RADIO_STEPS = ["radiooff", "read", "check", "plan", "understood", "extra", "write", "restart", "finish"];
+
 async function busy(on) {
 	state.busy = on;
-	for (const id of ["connect", "radiooff", "read", "check", "usebundled", "plan", "finish", "files"]) $(id).disabled = on || $(id).dataset.enabled !== "1";
+	for (const id of BUTTONS) $(id).disabled = on || $(id).dataset.enabled !== "1";
 	if (on && "wakeLock" in navigator && !state.wakeLock) {
 		try { state.wakeLock = await navigator.wakeLock.request("screen"); } catch { state.wakeLock = null; }
 	}
@@ -114,13 +128,33 @@ document.addEventListener("visibilitychange", async () => {
 });
 
 window.addEventListener("beforeunload", (ev) => {
-	if (state.busy) {
+	if (state.busy || state.writing) {
+		const text = t(state.writing ? "writing_leave" : "busy_leave");
 		ev.preventDefault();
-		ev.returnValue = t("busy_leave");
-		return t("busy_leave");
+		ev.returnValue = text;
+		return text;
 	}
 	return undefined;
 });
+
+// The recovery box: after the first write the radio may not start until it is reinstalled
+function showRecovery(key) {
+	state.recovery = key;
+	$("recoverytext").textContent = t(key);
+	$("recovery").hidden = false;
+	log(`RECOVERY: ${t(key)}`);
+}
+
+// After a failed write or restart: the gate is locked; only closing the port (and a new connection) is left
+function afterWriteFailure(e) {
+	if (e?.writesStarted) state.writesStarted = true;
+	if (e?.verified) state.verified = true;
+	if (state.verified) showRecovery("recovery_verified");
+	else if (state.writesStarted) showRecovery("recovery_written");
+	for (const id of RADIO_STEPS) enable(id, false);
+	enable("finish", !!state.port);
+	enable("connect", true);
+}
 
 // Runs a step with busy on; errors go to the step's status
 async function step(stepId, fn) {
@@ -129,7 +163,11 @@ async function step(stepId, fn) {
 		await fn();
 	} catch (e) {
 		sayError(stepId, e);
-		if (e?.code === "lost" || state.port?.isLost?.()) onLost();
+		if (["st7", "st8"].includes(stepId)) {
+			afterWriteFailure(e);
+			if (!state.writesStarted && !state.verified) say(stepId, "power_cycle_after", {}, "warning");
+			if (e?.code === "lost" || state.port?.isLost?.()) onLost();
+		} else if (e?.code === "lost" || state.port?.isLost?.()) onLost();
 		else if (state.session && ["st2", "st3"].includes(stepId)) {
 			say(stepId, "power_cycle_after", {}, "warning");
 			// the loader may already run (the guard then refuses a second load): start again from "connect", which
@@ -143,8 +181,13 @@ async function step(stepId, fn) {
 }
 
 function onLost() {
-	say("st7", "lost_text", {}, "error");
-	for (const id of ["radiooff", "read", "check", "plan", "finish"]) enable(id, false);
+	if (state.port?.guard?.writesStarted) state.writesStarted = true;
+	if (state.restarted) {
+		// the radio restarted: the cable's end of the line closing is expected
+	} else if (state.verified) showRecovery("recovery_verified");
+	else if (state.writesStarted) showRecovery("recovery_written");
+	else say("st9", "lost_text", {}, "error");
+	for (const id of RADIO_STEPS) enable(id, false);
 	enable("connect", true);
 	state.session = null;
 	// release the port, so that a new connection can open it again
@@ -223,7 +266,7 @@ $("connect").addEventListener("click", () => step("st1", async () => {
 		throw Object.assign(e, { code: serialErrorCode(e) || e.code });
 	}
 	try {
-		state.port = await openGuardedSerial(serialPort, state.monitor, log);
+		state.port = await openGatedSerial(serialPort, state.monitor, log);
 	} catch (e) {
 		throw Object.assign(e, { code: serialErrorCode(e) || e.code });
 	}
@@ -231,7 +274,12 @@ $("connect").addEventListener("click", () => step("st1", async () => {
 		log(`connection lost: ${why}`);
 		onLost();
 	});
-	state.session = new ReadOnlySession(state.port, state.monitor, { log });
+	state.session = new UpdateSession(state.port, state.monitor, { log });
+	state.prepared = null;
+	state.writesStarted = state.verified = state.restarted = false;
+	state.recovery = null;
+	$("recovery").hidden = true;
+	for (const id of ["st2", "st3", "st4", "st5", "st6", "st7", "st8", "st9"]) clearStatus(id);
 	say("st1", "connected", {}, "ok");
 	enable("radiooff", true);
 	enable("connect", false);
@@ -243,7 +291,7 @@ $("radiooff").addEventListener("click", () => step("st2", async () => {
 	const pr = $("pr2");
 	pr.hidden = false;
 	await state.session.enter({
-		waitMs: 120000,
+		waitMs: ROM_TIMING.entryWaitMs,
 		onProgress: (done, total) => {
 			pr.max = total;
 			pr.value = done;
@@ -313,7 +361,7 @@ async function saveBytes(name, bytes, type, ext) {
 
 $("check").addEventListener("click", () => step("st4", async () => {
 	clearStatus("st4");
-	const r = await checkLive(state.live, [...state.releases.entries, ...state.extraEntries]);
+	const r = await state.session.checkInstalled([...state.releases.entries, ...state.extraEntries]);
 	state.build = r.build;
 	say("st4", "check_ok", { tag: r.slotTag, version: r.build.version, release: r.build.release || "" }, "ok");
 	enable("usebundled", !!state.bundledItems?.length);
@@ -321,7 +369,7 @@ $("check").addEventListener("click", () => step("st4", async () => {
 }));
 
 function updatePlanButton() {
-	enable("plan", !!(state.build && state.pkg));
+	enable("plan", !!(state.build && state.pkg && !state.prepared));
 }
 
 async function chooseTarget(open) {
@@ -369,8 +417,10 @@ $("files").addEventListener("change", () => step("st5", async () => {
 
 $("plan").addEventListener("click", () => step("st6", async () => {
 	clearStatus("st6");
-	const { plan, warnings } = await planFor(state.live, state.pkg, state.build);
-	for (const w of warnings) say("st6", w.code, w.params, w.level === "danger" ? "danger" : w.level === "warn" ? "warning" : "info");
+	const p = await state.session.prepare(state.pkg);
+	state.prepared = p;
+	const plan = p.plan;
+	for (const w of p.warnings) say("st6", w.code, w.params, w.level === "danger" ? "danger" : w.level === "warn" ? "warning" : "info");
 	if (!plan.changedSectors) {
 		say("st6", "plan_none", {}, "ok");
 	} else {
@@ -378,19 +428,93 @@ $("plan").addEventListener("click", () => step("st6", async () => {
 		say("st6", "plan_summary", { n: plan.sectors.length, first: h(plan.sectors[0]), last: h(plan.sectors.at(-1)), boot: { tkey: plan.bootAreaUnchanged ? "yes" : "no" }, slot: { tkey: plan.codecSlotUnchanged ? "yes" : "no" } }, "info");
 		if (plan.entrySectorForced) say("st6", "plan_forced", {}, "info");
 		say("st6", "plan_order", {}, "info");
-		log(`plan: ${plan.steps.map((s) => `${s.op} 0x${h(s.addr)}`).join(", ")}`);
-		log(`target application SHA-256 ${plan.targetApplicationSha256}`);
+		log(`plan: ${plan.steps.map((x) => `${x.op} 0x${h(x.addr)}`).join(", ")}`);
 	}
-	say("st6", "plan_round2", {}, "warning");
+	say("st6", "plan_target", { sha: plan.targetSha256 }, "info");
+	say("st6", "plan_fixed", {}, "warning");
+	// the plan is fixed once: no other firmware in this connection
+	for (const id of ["plan", "usebundled", "files"]) enable(id, false);
+	$("extrabox").hidden = !p.needsExtra;
+	$("understood").checked = false;
+	$("extra").checked = false;
+	enable("understood", true);
+	enable("extra", p.needsExtra);
+	updateWriteButton();
 }));
 
-$("finish").addEventListener("click", () => step("st7", async () => {
+function updateWriteButton() {
+	const p = state.prepared;
+	enable("write", !!(p && !state.writesStarted && !state.verified && $("understood").checked && (!p.needsExtra || $("extra").checked)));
+}
+
+$("understood").addEventListener("change", updateWriteButton);
+$("extra").addEventListener("change", updateWriteButton);
+
+$("write").addEventListener("click", async () => {
+	const p = state.prepared;
+	if (!p || state.busy || !$("understood").checked || (p.needsExtra && !$("extra").checked)) return;
+	// the second confirmation, after the red warning and the "I understand" box
+	const confirmed = window.confirm(t("write_confirm", { version: p.entry.version, n: p.plan.sectors.length }));
+	if (!confirmed) {
+		say("st7", "write_cancelled", {}, "info", { replace: true });
+		return;
+	}
+	await step("st7", async () => {
+		clearStatus("st7");
+		for (const id of ["understood", "extra", "write"]) enable(id, false);
+		const pr = $("pr7");
+		pr.hidden = false;
+		pr.max = 3;
+		pr.value = 0;
+		let last = "";
+		state.writing = true;
+		try {
+			const receipt = await state.session.install({ understood: $("understood").checked, confirmed, extra: $("extra").checked }, {
+				onProgress: (phase, done, total) => {
+					if (phase === "write") state.writesStarted = true;
+					else state.writing = false;
+					const base = phase === "write" ? 0 : phase === "verify" ? 1 : 2;
+					pr.value = base + (total ? done / total : 1);
+					const mark = `${phase}${Math.floor((done * 10) / (total || 1))}`;
+					if (mark !== last) {
+						last = mark;
+						if (phase === "write") log(t("writing", { done, total }));
+					}
+				},
+			});
+			state.verified = true;
+			say("st7", p.plan.changedSectors ? "write_ok" : "write_none", {}, "ok");
+			say("st7", "verify_ok", { sha: receipt.afterSha256 }, "ok");
+			enable("restart", true);
+			enable("finish", true);
+		} finally {
+			state.writing = false;
+		}
+	});
+});
+
+$("restart").addEventListener("click", () => step("st8", async () => {
+	clearStatus("st8");
+	enable("restart", false);
+	await state.session.restartRadio();
+	state.restarted = true;
+	say("st8", "restart_ok", {}, "ok");
+	say("st8", "map_pack_note", {}, "warning");
+	enable("finish", true);
+}));
+
+$("finish").addEventListener("click", () => step("st9", async () => {
 	if (state.port) await state.port.close();
 	state.port = null;
 	state.session = null;
-	for (const id of ["radiooff", "read", "check", "plan", "finish"]) enable(id, false);
+	for (const id of RADIO_STEPS) enable(id, false);
 	enable("connect", true);
-	say("st7", "finish_text", {}, "ok", { replace: true });
+	if (state.restarted) say("st9", "finish_after_restart", {}, "ok", { replace: true });
+	else if (state.verified) {
+		say("st9", "finish_after_verify", {}, "ok", { replace: true });
+		say("st9", "map_pack_note", {}, "warning");
+	} else if (state.writesStarted) showRecovery("recovery_written");
+	else say("st9", "finish_text", {}, "ok", { replace: true });
 }));
 
 $("savelog").addEventListener("click", async () => {

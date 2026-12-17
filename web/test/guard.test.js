@@ -5,7 +5,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { be32, concat, sum8 } from "../js/bytes.js";
-import { GuardedPort, ROM_REPLY, ReadOnlyGuard, checkedMonitorImage, romBlocks, romGo } from "../js/guard.js";
+import { ROM_REPLY, ReadOnlyGuard, checkedMonitorImage, romBlocks, romGo } from "../js/guard.js";
+import { GatedPort, InstallGate } from "../js/install-gate.js";
 import { packet } from "../js/monitor.js";
 import { monitorImage } from "./session.js";
 
@@ -132,11 +133,11 @@ test("monitor: every write, erase, program, status, poke, restart, other peek or
 	assert.deepEqual(g.counts, {});
 });
 
-test("GuardedPort: a refused frame never reaches the stream; counts per kind", async () => {
+test("GatedPort: a refused frame never reaches the stream; counts per kind", async () => {
 	const img = await monitorImage();
 	const written = [];
 	const stream = { write: async (d) => written.push(d), buf: new Uint8Array(0), lost: false };
-	const port = new GuardedPort(stream, await ReadOnlyGuard.create(img));
+	const port = new GatedPort(stream, await InstallGate.create(img));
 	assert.equal(await port.send(ROM_REPLY), "rom_greeting");
 	await assert.rejects(port.send(packet(3, new Uint8Array(8))), (e) => e.code === "guard_refused");
 	await assert.rejects(port.send(romGo()), (e) => e.code === "guard_refused");

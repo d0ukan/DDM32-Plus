@@ -2,11 +2,11 @@
 // The page's texts in Turkish and English, and the error texts by FlashError.code.
 
 const T = {
-	title: { tr: "DDM32 Plus web güncelleyici (deneme: yalnızca okuma)", en: "DDM32 Plus web updater (test: read only)" },
+	title: { tr: "DDM32 Plus web güncelleyici (deneme)", en: "DDM32 Plus web updater (test)" },
 	lang_switch: { tr: "English", en: "Türkçe" },
-	round1_banner: {
-		tr: "Bu sürüm telsize hiçbir şey yazmaz. Telsizi okur, denetler ve güncelleme planını gösterir. Yazma sonraki sürümde gelecek.",
-		en: "This version writes nothing to the radio. It reads the radio, checks it and shows the update plan. Writing comes in a later version.",
+	round2_banner: {
+		tr: "DENEME SÜRÜMÜ: bu sayfa telsize yazabilir, ama henüz gerçek bir telsizde denenmedi. Emin değilseniz Windows programını kullanın.",
+		en: "TEST VERSION: this page can write to the radio, but it was not yet tried on a real radio. If in doubt, use the Windows program.",
 	},
 	only_plus: {
 		tr: "Yalnızca DDM32 Plus çalışan bir telsiz içindir. Stok yazılımdan ilk kurulum için Windows programını kullanın.",
@@ -79,8 +79,12 @@ const T = {
 	target_ok: { tr: "Seçilen: DDM32 Plus {version} ({channel}), imza doğru, uygulama SHA-256 {sha}.", en: "Chosen: DDM32 Plus {version} ({channel}), signature valid, application SHA-256 {sha}." },
 	no_bundled: { tr: "(sayfada firmware dosyası yok)", en: "(no firmware file on this page)" },
 
-	step6: { tr: "6. Güncelleme planı (yalnızca gösterim)", en: "6. Update plan (display only)" },
-	btn_plan: { tr: "Planı göster", en: "Show the plan" },
+	step6: { tr: "6. Güncelleme planı", en: "6. Update plan" },
+	btn_plan: { tr: "Planı hazırla", en: "Make the plan" },
+	plan_fixed: {
+		tr: "Plan sabitlendi: yazma adımı tam olarak bunu gönderir. Başka bir firmware seçmek için portu kapatıp 1. adımdan başlayın.",
+		en: "The plan is fixed: the write step sends exactly this. To choose other firmware, close the port and start again from step 1.",
+	},
 	plan_none: { tr: "Telsizde zaten bu sürüm var: hiçbir sektör değişmez.", en: "The radio already holds this version: no sector changes." },
 	plan_summary: {
 		tr: "{n} sektör değişir (0x{first}–0x{last}). Önyükleme alanı değişmez: {boot}. Codec bölümü değişmez: {slot}. Veri çipine yazılmaz.",
@@ -88,21 +92,66 @@ const T = {
 	},
 	plan_forced: { tr: "0xC000 sektörü değişmese de plana eklendi: önce silinir, en son yazılır.", en: "Sector 0xC000 was added although it does not change: it is erased first and programmed last." },
 	plan_order: { tr: "Sıra: 0xC000 sil; diğer sektörleri sil + yaz; en son 0xC000 yaz.", en: "Order: erase 0xC000; erase + program the other sectors; program 0xC000 last." },
-	plan_round2: { tr: "Bu sürüm yazmaz. Hiçbir şey yazılmadı.", en: "This version does not write. Nothing was written." },
+	plan_target: { tr: "Hedef program belleği SHA-256: {sha}", en: "Target program flash SHA-256: {sha}" },
 	yes: { tr: "evet", en: "yes" },
 	no: { tr: "hayır", en: "no" },
 
-	step7: { tr: "7. Bitir", en: "7. Finish" },
+	step7: { tr: "7. Yaz ve doğrula", en: "7. Write and verify" },
+	write_warning: {
+		tr: "DİKKAT: Yazma başladıktan sonra bir hata olursa (kablo çıkar, sekme kapanır, bilgisayar uyur) telsiz yeniden kurulana kadar AÇILMAYABİLİR. Onarım her zaman mümkündür: telsizi kapatıp açın ve bu sayfayı yeniden çalıştırın ya da Windows programının \"yedeksiz kurulum\" yolunu kullanın. Yazma sırasında kabloyu çıkarmayın, sekmeyi önde tutun, bilgisayarı uyutmayın.",
+		en: "WARNING: If anything fails after the writing started (cable pulled, tab closed, computer asleep) the radio may NOT start until it is reinstalled. Recovery is always possible: switch the radio off and on and run this page again, or use the Windows program's \"install without backup\" path. During the write do not unplug the cable, keep the tab in front, do not let the computer sleep.",
+	},
+	write_understood: { tr: "Anladım: hata olursa telsiz yeniden kurulana kadar açılmayabilir.", en: "I understand: if it fails, the radio may not start until it is reinstalled." },
+	write_extra: { tr: "Eski bir sürüme dönmek istediğimi biliyorum (yukarıdaki uyarıları okudum).", en: "I know I am going back to an older version (I read the warnings above)." },
+	btn_write: { tr: "Yaz", en: "Write" },
+	write_confirm: {
+		tr: "Son onay: DDM32 Plus {version} telsize yazılsın mı? {n} sektör değişir. Bu işlem birkaç dakika sürer; bitene kadar kabloyu çıkarmayın.",
+		en: "Last confirmation: write DDM32 Plus {version} to the radio? {n} sectors change. This takes a few minutes; do not unplug the cable until it ends.",
+	},
+	write_cancelled: { tr: "Yazma iptal edildi. Telsize hiçbir şey yazılmadı.", en: "Writing cancelled. Nothing was written to the radio." },
+	writing: { tr: "Yazılıyor: {done}/{total} komut", en: "Writing: command {done}/{total}" },
+	write_ok: { tr: "Yazma bitti; her sektör geri okunup denetlendi.", en: "Writing done; every sector was read back and checked." },
+	write_none: { tr: "Değişen sektör yok: hiçbir şey silinmedi ve yazılmadı.", en: "No sector changes: nothing was erased or written." },
+	verify_ok: {
+		tr: "Doğrulandı: 1 MiB program belleği hedefle aynı, codec bölümü değişmedi, veri çipinin 4096 sektör CRC'si değişmedi. SHA-256 {sha}",
+		en: "Verified: the 1 MiB program flash equals the target, the codec slot is unchanged, the data chip's 4096 sector CRCs are unchanged. SHA-256 {sha}",
+	},
+
+	step8: { tr: "8. Telsizi yeniden başlat", en: "8. Restart the radio" },
+	btn_restart: { tr: "Yeniden başlat", en: "Restart" },
+	restart_ok: { tr: "Yeniden başlatma gönderildi. Telsizin açılış ekranını kontrol edin.", en: "Restart sent. Check the radio's start screen." },
+	map_pack_note: {
+		tr: "Harita paketinin sürümü firmware ile aynı olmalı. Farklıysa harita paketini DOTA ile veya Windows programıyla yenileyin (bu sayfa veri paketi yazmaz).",
+		en: "The map pack's version must equal the firmware's. If it differs, refresh the map pack by DOTA or with the Windows program (this page does not write data packs).",
+	},
+
+	step9: { tr: "9. Bitir", en: "9. Finish" },
 	btn_finish: { tr: "Portu kapat", en: "Close the port" },
 	finish_text: {
 		tr: "Port kapandı. Telsiz hâlâ yükleyici kipinde: kapatıp açın, normal yazılımı başlar. Telsize hiçbir şey yazılmadı.",
 		en: "Port closed. The radio is still in loader mode: switch it off and on to start its firmware normally. Nothing was written to the radio.",
+	},
+	finish_after_restart: { tr: "Port kapandı. Güncelleme bitti.", en: "Port closed. The update is complete." },
+	finish_after_verify: {
+		tr: "Port kapandı. Yeni firmware yazıldı ve doğrulandı: telsizi kapatıp açın, yeni firmware başlar.",
+		en: "Port closed. The new firmware was written and verified: switch the radio off and on and it starts.",
+	},
+
+	recovery_title: { tr: "Onarım", en: "Recovery" },
+	recovery_written: {
+		tr: "Yazma yarıda kaldı. Telsiz şu an AÇILMAYABİLİR; bu beklenen bir durumdur ve onarılabilir. Önyükleyici ve veri çipi (ayarlar, kanallar, kalibrasyon) yazılmadı. 1) Telsizi kapatın. 2) Kabloyu kontrol edin, sekmeyi önde tutun. 3) Sayfayı yenileyip baştan çalıştırın; sayfa telsizdeki yarım yazılımı tanımazsa Windows programının \"yedeksiz kurulum\" yolunu kullanın. Kaydı (log) kaydedin.",
+		en: "The write stopped part way. The radio may NOT start now; this is expected and can be repaired. The bootloader and the data chip (settings, channels, calibration) were not written. 1) Switch the radio off. 2) Check the cable, keep the tab in front. 3) Reload this page and run it again; if the page does not recognise the half-written firmware, use the Windows program's \"install without backup\" path. Save the log.",
+	},
+	recovery_verified: {
+		tr: "Yeni firmware yazıldı ve doğrulandı, ama yeniden başlatma gönderilemedi. Telsizi kapatıp açın: yeni firmware başlar.",
+		en: "The new firmware was written and verified, but the restart could not be sent. Switch the radio off and on: the new firmware starts.",
 	},
 
 	log: { tr: "Kayıt", en: "Log" },
 	btn_save_log: { tr: "Kaydı kaydet", en: "Save the log" },
 	hidden_warning: { tr: "Sekme arka planda! Tarayıcı zamanlayıcıları yavaşlatır, işlem bozulabilir. Sekmeyi öne alın.", en: "The tab is in the background! The browser slows its timers and the run can fail. Bring the tab to the front." },
 	busy_leave: { tr: "Telsizle işlem sürüyor.", en: "A radio operation is running." },
+	writing_leave: { tr: "Telsize yazılıyor! Sayfadan çıkarsanız telsiz açılmayabilir.", en: "Writing to the radio! If you leave the page the radio may not start." },
 	lost_text: {
 		tr: "Bağlantı koptu. Telsize hiçbir şey yazılmadı: kabloyu takın, telsizi kapatıp açın ve baştan başlayın.",
 		en: "The connection was lost. Nothing was written to the radio: plug the cable in, switch the radio off and on, and start again.",
@@ -120,6 +169,20 @@ const T = {
 	compat_format_up: { tr: "Yeni sürüm ayar/kanal biçimini yeniler: sonra eski bir sürüme dönmek uyarılı olur.", en: "The new version updates the settings/channel format: going back later comes with a warning." },
 
 	// errors by FlashError.code
+	err_gate_plan_fixed: { tr: "Yazma planı zaten sabit. Başka bir firmware seçmek için portu kapatıp 1. adımdan başlayın.", en: "The write plan is already fixed. To choose other firmware, close the port and start again from step 1." },
+	err_install_order: { tr: "Adımlar sırasıyla yapılmalı (veya oturum durduruldu).", en: "The steps must be done in order (or the session was stopped)." },
+	err_confirm_missing: { tr: "Yazmadan önce iki onay gerekli.", en: "Both confirmations are needed before writing." },
+	err_confirm_downgrade: { tr: "Eski sürüme dönmek için ek onay kutusunu işaretleyin.", en: "Tick the extra box to go back to an older version." },
+	err_write_refused: { tr: "Güvenlik kuralı bir flash komutunu engelledi (gönderilmedi): {detail}", en: "A safety rule blocked a flash command (not sent): {detail}" },
+	err_plan_self_check: { tr: "Plan kendi denetiminden geçmedi: hiçbir şey yazılmadı.", en: "The plan failed its own check: nothing was written." },
+	err_not_configured: { tr: "Monitörün DM-32UV yapılandırması doğrulanmadı: yazılmıyor.", en: "The monitor's DM-32UV configuration is not confirmed: not writing." },
+	err_wel_not_set: { tr: "Flash yazmaya açılmadı ({what}, durum 0x{status}): çip yazmaya korumalı olabilir.", en: "The flash did not enable writing ({what}, status 0x{status}): the chip may be write-protected." },
+	err_flash_busy: { tr: "Flash zamanında bitirmedi ({what}, durum 0x{status}).", en: "The flash did not finish in time ({what}, status 0x{status})." },
+	err_readback_mismatch: { tr: "0x{addr} sektörü geri okunduğunda yanlış: durduruldu, yeniden denenmedi.", en: "Sector 0x{addr} reads back wrong: stopped, not tried again." },
+	err_writes_incomplete: { tr: "Yazma planı tamamlanmadı.", en: "The write plan did not complete." },
+	err_verify_program: { tr: "Son doğrulama başarısız: program belleği hedefle aynı değil (0x{addr}). Yeniden başlatma gönderilmedi.", en: "Final check failed: the program flash differs from the target (0x{addr}). No restart was sent." },
+	err_verify_slot: { tr: "Son doğrulama başarısız: codec bölümü değişti. Yeniden başlatma gönderilmedi.", en: "Final check failed: the codec slot changed. No restart was sent." },
+	err_verify_data: { tr: "Son doğrulama başarısız: veri çipinde 0x{addr} sektörünün CRC'si değişti. Yeniden başlatma gönderilmedi.", en: "Final check failed: the data chip's sector 0x{addr} CRC changed. No restart was sent." },
 	err_lost: { tr: "Bağlantı koptu (kablo çıktı veya port kapandı).", en: "The connection was lost (cable unplugged or port closed)." },
 	err_stopped: { tr: "Durduruldu.", en: "Stopped." },
 	err_no_port_chosen: { tr: "Port seçilmedi.", en: "No port was chosen." },
