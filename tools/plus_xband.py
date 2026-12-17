@@ -9,8 +9,8 @@ common/ui_scratch.*: the picker's room in the shared buffer).
 
   LAST_CALLS  (item 43) Tools > Last call becomes a list of the last 8 calls from every mode (DMR, P25, YSF, NXDN, dPMR,
               FM caller IDs) and every watched channel (the multi-watch letter A-F, dual watch's A / B): letter, mode,
-              caller, talkgroup or unit, how long ago. The newest P25 call still plays again (CALL_REPLAY's frames,
-              unchanged); the other modes keep no audio (owner, 2026-11-20). Fed where the heard list is fed. Needs
+              caller, talkgroup or unit, how long ago. Any P25 call still held plays again (CALL_REPLAY's frames: up
+              to 8 calls in its 8 s, 2026-12-06); the other modes keep no audio (owner, 2026-11-20). Fed where the heard list is fed. Needs
               CALL_LOG and CALL_REPLAY.
   XBAND       (item 46) Tools > Cross-band: store and forward between two frequencies A and B, each in its own mode
               (2026-11-24: DMR -> DMR, NXDN -> DMR, DMR / NXDN -> FM, P25 -> P25; docs/xband-multiproto-study.md). An

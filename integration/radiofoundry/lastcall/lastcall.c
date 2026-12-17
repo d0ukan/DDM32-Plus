@@ -42,6 +42,7 @@ uint8_t lastcall_note(lastcall_list_t *l, const lastcall_t *k, bool new_call, ui
 			e.id = k->id;
 		e.flags = k->flags;
 		e.nac = k->nac;
+		e.call = k->call;	/* a merged entry plays its newest call */
 	} else {
 		e = *k;
 		if (l->n < LASTCALL_MAX)

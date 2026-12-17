@@ -1357,7 +1357,8 @@ artifacts/plus-20261117e (b4ab8353...), host-tested, not yet on the radio (check
   rule: technical names stay English (RX, TX, VOX, Fox hunt, Dual watch, Talkgroup, Lone worker, Squelch...).
   Ğ ğ İ ı Ş ş composed into the fonts in their ISO-8859-9 slots (tools/turkish_ui.py), only in CONFIG_LANG_TR builds.
 - [built] Tools > Last call (CONFIG_CALL_REPLAY): the last 8 s of the last P25 call (IMBE frames, 4.4 KB); the RTOS
-  heap went from 40.5 to 36.5 KB (measured min free 8,144 B before).
+  heap went from 40.5 to 36.5 KB (measured min free 8,144 B before). Since Unreleased (2026-12-06): the same 8 s hold
+  up to 8 P25 calls, each playable from Tools > Last calls ("Several P25 calls replayed").
 - [built] Tools > Map (CONFIG_MAP, docs/map.md): Natural Earth 5.1.1 (public domain), 81 il, 20 KB.
 - [built] Map districts and repeaters (`CONFIG_MAP`, `prepare_map`, docs/map.md "Districts"; owner 2026-11-19;
   parallel job): the 973 districts (ilçe) as points with their names from GeoNames TR.zip of 2026-11-19
@@ -3861,7 +3862,8 @@ dPMR, and the FM caller IDs MDC1200 / FleetSync / DTMF) and from every watched c
 short). Encrypted calls say so. Owner's decisions (docs/r14.md on `r14`, 2026-11-20): 8 calls; **no stored audio for
 the new modes**; the P25 replay stays as it was for the latest P25 call: OK on the newest P25 call (shown "> TG101")
 plays it again on the P25 channel in use, OK again stops it, the same toasts as before; OK on any other row says "No
-audio kept for this call". Design and code:
+audio kept for this call". (Since Unreleased, 2026-12-06: every P25 call still held plays, see "Several P25 calls
+replayed" below.) Design and code:
 
 - `integration/radiofoundry/lastcall/lastcall.{c,h}` (portable, installed as `core/ui/`): 8 entries of 16 bytes
   (source and destination 24 bits each, or a YSF callsign / DTMF string's first 8 characters at 6 bits each; the
@@ -3892,6 +3894,67 @@ call through Recent's own feed, MDC / FleetSync / DTMF through `radio_fmid_logge
 Tools > Last call; the P25 row's replay refused off a P25 channel, stopped while playing, not offered for an older or
 encrypted P25 call; empty list; RAM only; the layout on every page), run by `tools/test_xband.py` from
 `tools/test_classic.py`. Radio rows: `docs/plus-radio-test.md` "Round 14 xband".
+
+### Several P25 calls replayed (Unreleased, owner's choice 2026-12-06)
+
+OK now plays **any P25 row whose audio is still held**, not only the newest; those rows are marked "> " (the mark
+the newest had). OK again stops. P25 only: the other modes keep no audio (unchanged).
+
+- Same memory: `rp_buf` (400 IMBE frames of 11 B, 8 s, 4.4 KB). `replay_tap` no longer empties it for a new call;
+  it writes round the ring continuously, and `integration/radiofoundry/lastcall/replay_calls.h` (portable, ours,
+  installed as `core/p25/replay_calls.h` by `prepare_call_replay`) keeps a table of up to **8 calls**: for each, the
+  absolute number of its first frame (a call runs to the next call's first frame; the number is also the call's id),
+  the time of its last frame, the source (24 bits), the call log's number of the call (`p25_lab_call`'s n, low 8
+  bits), and the talkgroup or, for a unit-to-unit call, the unit called with a private flag (16 B a call; with the
+  frame counter and the ring head 136 B). A list row carries the same number (`lastcall_t.call`, the former spare
+  byte, from Recent's `call`). The NAC is no longer kept with the
+  recording (nothing read it).
+- A new call starts where the call log starts one (`call_track`, run from the tap first so a late entry's first
+  frames count too: a 1.5 s gap, another talkgroup, NAC or unit called), which is where Recent and the list start a
+  row; and otherwise on another talkgroup / unit called or source, or after more than 1.5 s without a frame
+  (`REPLAY_GAP_MS`, the rule before).
+- **Eviction and the partial-tail rule:** the ring overwrites the oldest frames first. A call partly overwritten
+  keeps and plays its remaining tail (its last frames), which is also the old behaviour for a newest call longer than
+  8 s (its last 8 s). A call with no frame left is dropped, and so is the oldest of more than 8. A long call can push
+  all others out.
+- Rows to calls (`ui_lastcall_playable(row, &id)`): **by call number, not by time**. A P25 row plays the held call
+  with its own call number (the newest such, should the receiver have split it further), its talkgroup (a private
+  row: the unit called) and source (an unknown source matches any) only checking it. 8 bits are enough: at most 8
+  calls are held and 8 rows kept, and every call the log counts makes or refreshes a row. A row whose call is not
+  held does not play. Encrypted rows never play (their frames are never recorded). A row's time no longer matters,
+  so a fading tail (muted frames, erasures that keep the call log's call going but are not recorded) keeps its audio.
+  When the list merges two transmissions into one row (a late entry re-keying with its source known within 5 s: "a
+  caller reported twice"), the row carries the newer number and plays the newer call; the older held call has no
+  row and does not play.
+- `p25_lab_replay_call(which, &id, &dst, &src, &call_no)` and `p25_lab_replay_play(id)` are new: OK passes the call's id,
+  so a call starting between the row's lookup and the play does not change which one plays (one gone meanwhile does
+  not play). `p25_lab_replay_info()` (now without arguments: the newest call's frames) and `p25_lab_replay(1)` stay
+  "the newest" for the old Tools > Last call entry (builds without `CONFIG_LAST_CALLS`).
+- The old entry's newest call is the same as before except: with the call log it also ends on a NAC change or a new
+  unit called (as the call log's call does), and a unit-to-unit call is keyed by the unit called (before: the
+  talkgroup field).
+- Known limits: a live call's frames are not recorded until `replay_service` notices it and ends the replay (the
+  first frame or so), so a call that cut a replay plays back from slightly after its start. Watching channels: the
+  same station heard on two watched channels within the call log's 1.5 s gives two rows (the letter differs) for one
+  call number; both rows then play that one held call.
+- Unchanged rules: a P25 channel in use; a live call ends the replay at once; nothing is recorded while a replay
+  plays, so the call playing is never overwritten; the cross-band lend clears the frames and the table; RAM only,
+  receive only.
+- Cost (public build, `--plus --public --stack-check --verify-rebuild`): FLASH 862,832 -> 863,356 B (+524),
+  static RAM 207,136 -> 207,256 B (+120; 4,200 B free); zero warnings, forced rebuild identical, stack check passed.
+- Tests: `tests/plus/test_lastcall.c` (a merged entry keeps the newest number), `tests/plus/test_replay_calls.c`
+  (several calls in order, the gap, the call log's new call and its number across the 8-bit wrap, a private call
+  apart from a talkgroup of the same number, the oldest's tail then its drop, a long call alone with its last 400
+  frames, the ninth call, find by first frame, the clear, the frame counter's wrap), `tests/plus/test_ui_lastcall.c`
+  (16 flows: OK on an older held row plays that call and OK stops it, the newest plays, every held row marked, an
+  overwritten call and the DMR row say "No audio kept for this call", a held call of another number or talkgroup
+  refused, the same station twice each with its own call, a fading tail of 3 s still playing, a 3 s re-key giving two
+  rows that each play their own call, a late-entry re-key merged into one row that plays the newer call while the
+  station's older rows play their own, call numbers across the 8-bit wrap, a private row mapped by the unit called
+  and never to a talkgroup of that number, an encrypted row with a matching held call never plays; English and
+  Turkish) and
+  `tests/plus/test_xband_worker.c` (the lend clears the held calls). Radio rows: `docs/plus-radio-test.md` LR-1 ...
+  LR-8.
 
 ## Cross-band store and forward (`CONFIG_XBAND`, ours; branch `r14-xband`, ROADMAP item 46)
 

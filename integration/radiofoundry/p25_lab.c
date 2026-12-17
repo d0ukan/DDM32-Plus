@@ -654,13 +654,21 @@ static void ysf_consume(uint8_t kind,const uint8_t raw[36])
 }
 #endif
 #if CONFIG_CALL_REPLAY
-/* DM32 Plus call replay (docs/plus.md): the last P25 call's IMBE frames (the last REPLAY_FRAMES of it, 20 ms each,
- * packed 88 bits in 11 bytes) kept in RAM as they decode; Tools > Last call plays them again through the channel
- * receiver's own audio path while no live call is heard (a live call ends the replay at once). Receive only. */
+/* DM32 Plus call replay (docs/plus.md): the last P25 calls' IMBE frames (the last REPLAY_FRAMES heard, 20 ms each,
+ * packed 88 bits in 11 bytes) kept in RAM as they decode, written round the ring continuously; replay_calls.h's table
+ * says which calls they belong to (up to RPC_CALLS; a call partly overwritten keeps its tail, one with no frame left
+ * goes). Tools > Last calls plays one again through the channel receiver's own audio path while no live call is heard
+ * (a live call ends the replay at once). Receive only. A new call starts where the call log starts one (CONFIG_CALL_LOG:
+ * call_track's 1.5 s gap, talkgroup, NAC, unit called; what Recent and the list take as a new call), and otherwise on
+ * another talkgroup / unit called or source, or after REPLAY_GAP_MS without a frame (the rule before 2026-12-06). No
+ * frame is recorded while a replay plays, so the call playing is never overwritten. */
+#include "replay_calls.h"
+_Static_assert(RPC_PRIV==P25_LAB_REPLAY_PRIV,"the private flag");
 enum { REPLAY_FRAMES=400, REPLAY_BYTES=11, REPLAY_GAP_MS=1500, REPLAY_TAKE_MS=2000 };
 static uint8_t rp_buf[REPLAY_FRAMES][REPLAY_BYTES];
-static uint16_t rp_head, rp_count, rp_pos, rp_tg, rp_nac;
-static uint32_t rp_src, rp_last_ms, rp_request_ms, rp_voice_seen, rp_end_ms;
+static rpc_table_t rp;              /* the calls in rp_buf */
+static uint16_t rp_pos, rp_left;    /* playing: the next frame's slot, the frames still to play */
+static uint32_t rp_want, rp_request_ms, rp_voice_seen, rp_end_ms;  /* rp_want: the requested call's first frame */
 static volatile uint8_t rp_request, rp_playing;
 static const uint8_t rp_width[8]={12,12,12,12,11,11,11,7};
 static void sink(void *ctx,const int16_t pcm[160]);
@@ -686,49 +694,77 @@ static void replay_tap(void *ctx,const uint16_t u[8])
     (void)ctx;
     if(rp_playing)return;
     uint32_t now=hal_millis();
+    uint32_t dst=voice.active_group;
+#if CONFIG_P25_EXTRAS
+    if(voice.private_call)dst=RPC_PRIV|(voice.active_target&0xFFFFFFu);   /* unit to unit: the unit called, as Recent */
+#endif
+    uint8_t call_no=0;
+#if CONFIG_CALL_LOG
+    /* The call log's rule first (it runs after the frames of a late entry's first LDU1 otherwise): a frame of a new
+     * call there is a new call here, and carries that call's number, as the list's row of it does */
+    call_track(now);
+    call_no=(uint8_t)call_now.n;
+#endif
     taskENTER_CRITICAL();
-    if(!rp_count || now-rp_last_ms>REPLAY_GAP_MS ||
-       (voice.have_group && (voice.active_group!=rp_tg || voice.active_source!=rp_src))) {
-        rp_head=rp_count=0;     /* a new call: the old one is dropped */
-        rp_tg=voice.active_group;rp_src=voice.active_source;rp_nac=voice.active_nac;
-    }
-    rp_pack(u,rp_buf[rp_head]);
-    rp_head=(uint16_t)((rp_head+1u)%REPLAY_FRAMES);
-    if(rp_count<REPLAY_FRAMES)rp_count++;
-    rp_last_ms=now;
+    uint16_t slot=rpc_frame(&rp,dst,voice.active_source,call_no,now,REPLAY_GAP_MS,REPLAY_FRAMES);
+    rp_pack(u,rp_buf[slot]);
     taskEXIT_CRITICAL();
 }
-uint16_t p25_lab_replay_info(uint16_t *tg,uint32_t *src,uint16_t *heard_nac)
+uint16_t p25_lab_replay_call(uint8_t which,uint32_t *id,uint32_t *dst,uint32_t *src,uint8_t *call_no)
 {
     taskENTER_CRITICAL();
-    if(tg)*tg=rp_tg;
-    if(src)*src=rp_src;
-    if(heard_nac)*heard_nac=rp_nac;
-    uint16_t n=rp_count;
+    uint16_t n=rpc_held(&rp,which,REPLAY_FRAMES,NULL);
+    const rpc_call_t *c=&rp.c[which<RPC_CALLS?which:0];
+    if(id)*id=n?c->start:0;
+    if(dst)*dst=n?c->dst:0;
+    if(src)*src=n?c->src:0;
+    if(call_no)*call_no=n?(uint8_t)c->call:0;
     taskEXIT_CRITICAL();
     return n;
+}
+uint16_t p25_lab_replay_info(void)
+{
+    return p25_lab_replay_call(0,NULL,NULL,NULL,NULL);
+}
+int p25_lab_replay_play(uint32_t id)
+{
+    if(rp_playing)return 0;
+    uint32_t now=hal_millis();
+    taskENTER_CRITICAL();
+    int i=rpc_find(&rp,id);
+    int ok=i>=0 && rpc_held(&rp,(uint8_t)i,REPLAY_FRAMES,NULL)!=0;
+    if(ok) { rp_want=id;rp_request_ms=now;rp_request=1; }
+    taskEXIT_CRITICAL();
+    return ok;
 }
 int p25_lab_replay(int start)
 {
     if(!start) { rp_request=0;rp_playing=0;return 1; }
-    if(!rp_count || rp_playing)return 0;
-    rp_request_ms=hal_millis();rp_request=1;
-    return 1;
+    uint32_t id=0;
+    return p25_lab_replay_call(0,&id,NULL,NULL,NULL) && p25_lab_replay_play(id);
 }
 int p25_lab_replaying(void) { return rp_playing || rp_request; }
-/* The receive loop's turn: start a pending replay, or put the next frame into the audio FIFO while it has room */
+/* The receive loop's turn: start a pending replay (the call asked for, found again by its first frame: it may have
+ * moved down the table or gone since), or put the next frame into the audio FIFO while it has room */
 static void replay_service(void)
 {
     if(rp_request) {
         rp_request=0;
         if(!audio_on || (uint32_t)(hal_millis()-rp_request_ms)>REPLAY_TAKE_MS)return;
-        rp_pos=0;rp_voice_seen=voice.rx_voice;
+        uint32_t first=0;
+        taskENTER_CRITICAL();
+        int i=rpc_find(&rp,rp_want);
+        rp_left=i<0?0:rpc_held(&rp,(uint8_t)i,REPLAY_FRAMES,&first);
+        if(rp_left)rp_pos=rpc_slot(&rp,first,REPLAY_FRAMES);
+        taskEXIT_CRITICAL();
+        if(!rp_left)return;
+        rp_voice_seen=voice.rx_voice;
         dm32_imbe_init(&voice.codec);
         taskENTER_CRITICAL();fifo.draining=0;taskEXIT_CRITICAL();
         rp_playing=1;
     }
     if(!rp_playing)return;
-    if(voice.rx_voice!=rp_voice_seen || rp_pos>=rp_count) {
+    if(voice.rx_voice!=rp_voice_seen || !rp_left) {
         rp_playing=0;    /* a live call (it wins) or the end of the recording */
         rp_end_ms=hal_millis();
         dm32_imbe_init(&voice.codec);
@@ -739,9 +775,11 @@ static void replay_service(void)
     uint16_t u[8];
     int16_t pcm[160];
     taskENTER_CRITICAL();
-    rp_unpack(rp_buf[(rp_head+REPLAY_FRAMES-rp_count+rp_pos)%REPLAY_FRAMES],u);
+    int on=rp_playing;  /* (not lent or stopped meanwhile) */
+    if(on)rp_unpack(rp_buf[rp_pos],u);
     taskEXIT_CRITICAL();
-    rp_pos++;
+    if(!on)return;
+    rp_pos=(uint16_t)((rp_pos+1u)%REPLAY_FRAMES);rp_left--;
     if(!dm32_imbe_decode(&voice.codec,u,pcm)) { memset(pcm,0,sizeof pcm);dm32_imbe_init(&voice.codec); }
     sink(NULL,pcm);
 }
@@ -1532,7 +1570,7 @@ uint8_t p25_lab_lend(uint8_t *seg[],size_t len[],bool p25)
     if(ok) {
         if(p25)memset(&fifo,0,P25_LAB_XB_RING_BYTES);   /* an empty ring, receiving */
         xb_lent=p25?2:1;
-        rp_request=rp_playing=0;rp_count=rp_head=0;     /* the last call's frames go */
+        rp_request=rp_playing=0;rpc_clear(&rp);rp_left=0;   /* the last calls' frames go */
     }
     taskEXIT_CRITICAL();
     if(!ok)return 0;
@@ -1554,7 +1592,7 @@ void p25_lab_give_back(void)
     if(!XB_P25)memset(&voice,0,sizeof voice);
     taskENTER_CRITICAL();
     memset(&fifo,0,sizeof fifo);
-    memset(rp_buf,0,sizeof rp_buf);rp_count=rp_head=rp_pos=0;
+    memset(rp_buf,0,sizeof rp_buf);rpc_clear(&rp);rp_pos=rp_left=0;
     xb_lent=0;
     taskEXIT_CRITICAL();
 }

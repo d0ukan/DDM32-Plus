@@ -2,9 +2,10 @@
 /* DDM32 Plus Tools > Last call (lastcall.h, docs/plus.md "Last calls"): the last 8 calls heard, newest first, from
  * every mode and every watched channel, one row each: "B DMR Joe" and "TG2862 2m" (the watched letter, the mode, the
  * caller's name or ID; the talkgroup or the unit called, how long ago; the talkgroup gives way first where the row is
- * short). OK on the newest P25 call plays it again on the P25 channel in use (CONFIG_CALL_REPLAY, the P25 receiver's
- * last 8 s, exactly as Tools > Last call did before); OK again stops it. The other modes keep no audio (owner,
- * 2026-11-20): their rows say so. Installed as core/ui/ui_lastcall.c.
+ * short). OK on a P25 call the P25 receiver still holds (CONFIG_CALL_REPLAY: its last 8 s of P25 voice, up to 8
+ * calls, p25_lab.c / replay_calls.h; a call partly overwritten keeps its tail) plays it again on the P25 channel in
+ * use; those rows are marked "> ". OK again stops it. The other P25 rows, encrypted ones and the other modes keep no
+ * audio (owner, 2026-11-20): they say so. Installed as core/ui/ui_lastcall.c.
  *
  * Fed by ui_app.c (plus_lastcall.py), where the heard list is fed: recent_add for every call Recent takes in (a new
  * call; FM caller IDs too), and while a DMR or P25 call goes on. Calls we made are not kept. The caller's name is the
@@ -68,6 +69,8 @@ void ui_lastcall_recent(const ui_recent_t *r, bool new_call)
 	if (r->enc)
 		k.flags |= LASTCALL_ENC;
 	k.nac = r->nac;
+	if (k.mode == RADIO_MODE_P25)
+		k.call = (uint8_t)r->call;	/* the call log's number: the replay's calls carry it too */
 	if (k.mode == RADIO_MODE_DMR)
 		k.nac = (uint16_t)((v->dmr.cc & 15u) | (v->dmr.ts & 3u) << 4);
 #if CONFIG_DUAL_WATCH
@@ -76,20 +79,33 @@ void ui_lastcall_recent(const ui_recent_t *r, bool new_call)
 	lastcall_note(&list, &k, new_call, ui_st.now_ms);
 }
 
-int ui_lastcall_playable(void)
+int ui_lastcall_playable(uint16_t row, uint32_t *id)
 {
+	if (id != NULL)
+		*id = 0;
 #if CONFIG_CALL_REPLAY
-	uint16_t tg = 0;
-	uint32_t src = 0;
-	if (p25_lab_replay_info(&tg, &src, NULL) == 0)
+	/* A P25 row plays the held call of its own call number (the call log's, low 8 bits: at most 8 calls are held and
+	 * 8 rows kept, far fewer than 256 calls apart), the newest such when the receiver split it further, with the
+	 * row's talkgroup (a private row: the unit called) and source (an unknown source matches any) as a check. A
+	 * merged row (a caller reported twice) carries its newest number: the older call it merged has no row. Encrypted
+	 * rows are never recorded and never play */
+	if (row >= list.n)
 		return -1;
-	for (uint8_t i = 0; i < list.n; i++) {
-		const lastcall_t *e = &list.e[i];
-		if (e->mode != RADIO_MODE_P25)
-			continue;
-		/* only the newest P25 call: the receiver keeps one */
-		return e->tg == tg && (e->id == src || e->id == 0 || src == 0) && !(e->flags & LASTCALL_ENC) ? i : -1;
+	const lastcall_t *e = &list.e[row];
+	if (e->mode != RADIO_MODE_P25 || (e->flags & LASTCALL_ENC))
+		return -1;
+	uint32_t want = e->tg | ((e->flags & LASTCALL_PRIV) ? P25_LAB_REPLAY_PRIV : 0u);
+	uint32_t call, dst, src;
+	uint8_t no;
+	for (uint8_t k = 0; p25_lab_replay_call(k, &call, &dst, &src, &no) != 0; k++) {
+		if (no == e->call && dst == want && (e->id == src || e->id == 0 || src == 0)) {
+			if (id != NULL)
+				*id = call;
+			return k;
+		}
 	}
+#else
+	(void)row;
 #endif
 	return -1;
 }
@@ -201,7 +217,7 @@ static void lc_item(uint16_t i, ui_item_t *it)
 	who(&b, e);
 	/* "> TG2862 2m", where that does not fit "> 2m"; "Encrypted 2m" */
 	sb_init(&b, it->value, sizeof it->value);
-	bool play = ui_lastcall_playable() == (int)i;
+	bool play = ui_lastcall_playable(i, NULL) >= 0;
 	if (e->flags & LASTCALL_ENC) {
 		it->flags |= UI_ITEM_WARN;
 		sb_str(&b, TR("Encrypted"));
@@ -221,7 +237,7 @@ static void lc_item(uint16_t i, ui_item_t *it)
 	sb_str(&b, TEXT_ALT_CLOSE);
 }
 
-/* OK: the newest P25 call plays again on the P25 channel in use (Tools > Last call's replay, as before); again stops */
+/* OK: a held P25 call plays again on the P25 channel in use (Tools > Last call's replay, as before); again stops */
 static void lc_select(uint16_t i, bool hold)
 {
 	(void)hold;
@@ -231,7 +247,8 @@ static void lc_select(uint16_t i, bool hold)
 		ui_toast(TR("Replay stopped"));
 		return;
 	}
-	if ((int)i != ui_lastcall_playable()) {
+	uint32_t call = 0;	/* the call's id: the same call however the table moves until it plays */
+	if (ui_lastcall_playable(i, &call) < 0) {
 		ui_toast(TR("No audio kept for this call"));
 		return;
 	}
@@ -244,7 +261,7 @@ static void lc_select(uint16_t i, bool hold)
 		ui_toast(TR("Last call: go to a P25 channel"));
 		return;
 	}
-	if (!p25_lab_replay(1)) {
+	if (!p25_lab_replay_play(call)) {
 		ui_toast(TR("No call recorded yet"));
 		return;
 	}

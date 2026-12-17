@@ -42,8 +42,11 @@ static void test_calls(void)
 	lastcall_note(&l, &a, false, 3000 + LASTCALL_GAP_MS);
 	CHECK(l.n == 3 && l.e[0].ms == 3000 + LASTCALL_GAP_MS && l.e[1].ms == 3000, "after the gap: a call of its own");
 	/* reported twice as new within the gap with the same source: one call */
+	a.call = 7;
 	lastcall_note(&l, &a, true, 9000);
 	CHECK(l.n == 3 && l.e[0].ms == 9000, "a caller reported twice is one call");
+	CHECK(l.e[0].call == 7, "a merged entry keeps the newest call number (the replay's)");
+	a.call = 0;
 }
 
 static void test_p25_source(void)

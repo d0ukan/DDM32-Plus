@@ -2,7 +2,8 @@
 """Host tests of the round 14 "xband" job (tools/plus_xband.py, docs/plus.md "Last calls"), run by tools/test_classic.py
 after its own (the build tree prepared, ASan / UBSan flags given):
 
-- last calls, the portable part (tests/plus/test_lastcall.c: lastcall.c);
+- last calls, the portable part (tests/plus/test_lastcall.c: lastcall.c), and the P25 replay ring's call table
+  (tests/plus/test_replay_calls.c: core/p25/replay_calls.h, installed by plus_features.py prepare_call_replay);
 - last calls through upstream's UI simulator (tests/plus/test_ui_lastcall.c), English and Turkish: every mode, every
   watched letter, the P25 replay's row, the layout;
 - cross-band store and forward: the rules and the engine on a fake radio core (tests/plus/test_xband.c), and Tools >
@@ -33,6 +34,10 @@ def main(ROOT, APP, OUT, flags, host):
     run(['clang', *flags, '-DCONFIG_LAST_CALLS=1', tp / 'test_lastcall.c', ui / 'lastcall.c', '-o',
          OUT / 'test_lastcall'], cwd=ROOT)
     run([OUT / 'test_lastcall'], cwd=ROOT)
+    # ... the replay ring's calls (several P25 calls kept, the oldest overwritten first)
+    run(['clang', *flags, '-I' + str(APP / 'core/p25'), tp / 'test_replay_calls.c', '-o', OUT / 'test_replay_calls'],
+        cwd=ROOT)
+    run([OUT / 'test_replay_calls'], cwd=ROOT)
     # ... and its screen with every feed, in English and Turkish (the tables made from tr.po)
     run(['make', 'out/gen/lang_tables.h'], cwd=host, stdout=subprocess.DEVNULL)
     argv = ui_argv(host, tp / 'test_ui_lastcall.c', OUT / 'test_ui_lastcall')

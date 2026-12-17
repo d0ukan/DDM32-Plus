@@ -3,6 +3,21 @@
 DDM32 Plus is a fork of Open25-DM32 Classic (r13) for the Baofeng DM-32UV. See the disclaimer in
 [README.md](README.md) before installing anything.
 
+## Unreleased
+
+Host-tested only; not yet run on the radio (docs/plus-radio-test.md LR-1 ... LR-8).
+
+- **Tools > Last calls replays several P25 calls, not only the newest** (owner's choice, 2026-12-06). The P25
+  receiver still keeps the last 8 s of P25 voice (the same 4.4 KB), but now keeps writing it round the ring and
+  remembers up to 8 calls in it. OK on any P25 row whose audio is still kept plays that call; OK again stops. Those
+  rows are marked "> " as the newest was. The oldest call goes first as new voice overwrites it; a call partly
+  overwritten plays its remaining last part; a long call (8 s or more) pushes all others out and plays its last 8 s,
+  as before. Other P25 rows, encrypted calls and the other modes still say "No audio kept for this call". Unchanged:
+  needs a P25 channel in use, a live call ends the replay at once, cross-band clears the recordings, RAM only,
+  receive only. A recorded call now ends where the call log's call does (a 1.5 s pause as before, and also a NAC or
+  called-unit change); a unit-to-unit call is matched by the unit called. A call that cut a replay short is recorded
+  from slightly after its start. A row and its recording are paired by the call log's call number. RAM +120 B, flash +524 B.
+
 ## v1.2.3 (2026-12-01)
 
 Host-tested only; not yet run on the radio (docs/plus-radio-test.md PB1 ... PB3). The programmer stays 3.2.0.

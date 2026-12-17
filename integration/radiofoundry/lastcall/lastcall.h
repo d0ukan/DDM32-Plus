@@ -32,7 +32,7 @@ typedef struct {
 	uint32_t ms;		/* last heard (the UI clock) */
 	uint16_t nac;
 	uint8_t mode;		/* RADIO_MODE_DMR, _P25, _YSF, _NXDN, _DPMR, or an FM caller ID kind (0x80..) */
-	uint8_t spare;
+	uint8_t call;		/* P25: the call log's number of the newest call in the entry, low 8 bits (the replay's) */
 } lastcall_t;
 
 typedef struct {
@@ -46,7 +46,8 @@ void lastcall_clear(lastcall_list_t *l);
 bool lastcall_same(const lastcall_t *a, const lastcall_t *b);
 /* A call heard. new_call: a call starts (Recent took it in); else a call going on (heard again). The newest entry of
  * the same station heard within LASTCALL_GAP_MS is that call (for a new call: only with the same, known source: a
- * caller reported twice): it is updated (the source, the flags, the NAC, the time) and moves to the top; otherwise a
+ * caller reported twice): it is updated (the source, the flags, the NAC, the call number, the time) and moves to the
+ * top; otherwise a
  * new entry goes on top (the oldest dropped when full). Returns the entry's index (0) */
 uint8_t lastcall_note(lastcall_list_t *l, const lastcall_t *k, bool new_call, uint32_t now_ms);
 /* Seconds since e was last heard */

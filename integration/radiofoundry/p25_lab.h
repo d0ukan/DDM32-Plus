@@ -111,9 +111,15 @@ int p25_lab_xb_sent(void);	/* the ring's transmission ran and ended (sent whole 
 void p25_lab_xb_call(uint16_t nac, uint16_t tg, uint32_t id);
 #endif
 #if CONFIG_CALL_REPLAY
-/* The last P25 call kept for replay: its frames (20 ms each, 0 = none) and who it was; start (1) plays it on the
- * P25 channel in use, 0 stops; replaying: playing or about to */
-uint16_t p25_lab_replay_info(uint16_t *tg, uint32_t *src, uint16_t *heard_nac);
+/* The last P25 calls kept for replay (up to 8, which 0 the newest; docs/plus.md "Last calls"): a call's frames still
+ * held (20 ms each, 0 = none: no such call, or overwritten), its id (it stays the call's while the call is held), the
+ * talkgroup or P25_LAB_REPLAY_PRIV | the unit called, the source (24 bits), and the call log's number of the call
+ * (low 8 bits; p25_lab_call's n; 0 without CONFIG_CALL_LOG) (any pointer may be NULL); play: the call of that id on the P25 channel in use (0: no longer held, or one plays already). The
+ * newest alone: replay_info (its frames), and replay (1 plays it, 0 stops any); replaying: playing or about to */
+#define P25_LAB_REPLAY_PRIV (1ul << 24)
+uint16_t p25_lab_replay_call(uint8_t which, uint32_t *id, uint32_t *dst, uint32_t *src, uint8_t *call_no);
+int p25_lab_replay_play(uint32_t id);
+uint16_t p25_lab_replay_info(void);
 int p25_lab_replay(int start);
 int p25_lab_replaying(void);
 #endif

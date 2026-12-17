@@ -676,7 +676,7 @@ def main():
     # DDM32 Plus cross-band P25 -> P25 through the actual channel worker: the lend, the ring's frames sent bit for bit
     # in LDUs, the same blocks heard back into the ring, no microphone, no audio, the lent memory untouched
     xbw_flags=[f for f in ysf_flags if f not in ('-DCONFIG_YSF=1','-DCONFIG_DMR=1','-DCONFIG_P25_CALLER=1','-DCONFIG_CALL_LOG=1')]
-    xbw_flags+=['-DCONFIG_XBAND=1','-DCONFIG_CALL_REPLAY=1']
+    xbw_flags+=['-DCONFIG_XBAND=1','-DCONFIG_CALL_REPLAY=1','-I'+str(ROOT/'integration/radiofoundry/lastcall')]
     xbw_out=OUT/'xband-worker'
     xbw_out.mkdir(exist_ok=True)
     xbw_objects=[]

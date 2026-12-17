@@ -16,8 +16,9 @@ void ui_lastcall_view(const radio_view_t *v);
 void ui_lastcall_recent(const ui_recent_t *r, bool new_call);
 const lastcall_list_t *ui_lastcall_list(void);
 void ui_lastcall_reset(void);
-/* The row that can be played again (the newest P25 call, while the P25 receiver still holds its frames), -1 none */
-int ui_lastcall_playable(void);
+/* The held P25 call (p25_lab_replay_call's which) row plays when OK is pressed on it, -1 none (another mode, an
+ * encrypted call, a call no longer held); *id (may be NULL): that call's id for p25_lab_replay_play, 0 for none */
+int ui_lastcall_playable(uint16_t row, uint32_t *id);
 #if CONFIG_DUAL_WATCH
 /* ui_dual.c (plus_xband.py): the watched channel v is tuned to: 'A'..'F' (the ring), 'A' / 'B' (dual watch), 0 none */
 char ui_dual_letter_here(const radio_view_t *v);

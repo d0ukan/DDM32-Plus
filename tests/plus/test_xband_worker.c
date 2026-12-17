@@ -9,7 +9,7 @@
  * The radio task's side of the ring (p25_lab_xb_put / _take, every 25 ms) runs in vTaskDelay. The P25 framing, FEC and
  * the host IMBE codec are the real ones.
  *
- * Checked: the lend (two pieces past the ring, refused while the worker runs or lent already); the microphone never
+ * Checked: the lend (two pieces past the ring, refused while the worker runs or lent already; the replay's held calls cleared); the microphone never
  * opens and a transmission without the ring armed is refused; 120 IMBE frames handed to the ring go out in order, bit
  * for bit, in LDUs with the NAC, talkgroup and unit ID given (our own receiver decodes the blocks: HDU, LDUs, TDU); the
  * same blocks received again: every frame back through the ring in order, with the call's NAC, talkgroup and source,
@@ -205,7 +205,12 @@ int main(void)
     state=1;
     CHECK(p25_lab_lend(seg,len,true)==0 && !xb_lent);
     state=2;
+    /* the replay's calls held before: the lend takes their memory, the calls go with it */
+    rpc_frame(&rp,101,77285,0,0,REPLAY_GAP_MS,REPLAY_FRAMES);
+    rpc_frame(&rp,102,5555,0,9000,REPLAY_GAP_MS,REPLAY_FRAMES);
+    CHECK(p25_lab_replay_call(1,NULL,NULL,NULL,NULL)==1);
     CHECK(p25_lab_lend(seg,len,true)==2 && xb_lent==2);
+    CHECK(rp.n==0 && p25_lab_replay_call(0,NULL,NULL,NULL,NULL)==0 && !p25_lab_replay(1) && !p25_lab_replaying());
     CHECK(seg[0]==(uint8_t *)&fifo+P25_LAB_XB_RING_BYTES && len[0]==sizeof fifo-P25_LAB_XB_RING_BYTES);
     CHECK(seg[1]==&rp_buf[0][0] && len[1]==sizeof rp_buf);
     uint8_t *s2[3];size_t l2[3];
@@ -275,7 +280,7 @@ int main(void)
     uint16_t hn,ht;uint32_t hs;
     p25_lab_xb_heard(&hn,&ht,&hs);
     CHECK(hn==0x1C8 && ht==655 && hs==3101234);
-    CHECK(lent_pattern(seg[0],len[0]) && lent_pattern(seg[1],len[1]) && rp_count==0);
+    CHECK(lent_pattern(seg[0],len[0]) && lent_pattern(seg[1],len[1]) && rp.n==0);
     printf("%s receive: %u frames back through the ring, %u of them as sent, NAC %03X TG %u ID %u, nothing played, "
            "the lent memory untouched\n",failures==before?"ok  ":"FAIL",got_n,same,(unsigned)hn,(unsigned)ht,
            (unsigned)hs);
@@ -283,7 +288,7 @@ int main(void)
     /* --- The give back: cleared, the worker's own again --- */
     before=failures;
     p25_lab_give_back();
-    CHECK(!xb_lent && fifo.count==0 && rp_count==0);
+    CHECK(!xb_lent && fifo.count==0 && rp.n==0 && rp.seq==0);
     uint8_t f[P25_LAB_XB_BYTES]={0};
     CHECK(!p25_lab_xb_take(f) && !p25_lab_xb_put(f));
     CHECK(p25_lab_lend(seg,len,false)==3 && xb_lent==1);	/* a DMR session's lend: all three */

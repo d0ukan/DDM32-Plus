@@ -605,6 +605,20 @@ Last calls (Tools > Last call, docs/plus.md "Last calls"). Receive only: nothing
 | LC-3 | After LC-1, on the P25 channel: OK on the P25 row (marked ">"), then OK again | the call plays again as Tools > Last call did before ("Playing the last call"), the second OK stops it ("Replay stopped"); OK on the DMR row: "No audio kept for this call" |
 | LC-4 | The same station calls twice with 10 s between; then an 8-call burst from several stations | two rows for the first station; the list never holds more than 8, the oldest goes |
 
+Several P25 calls replayed (Unreleased, docs/plus.md "Several P25 calls replayed"). Receive only: no PTT on our radio
+for any row; the other radio sends the calls.
+
+| # | Do | Expect |
+|---|---|---|
+| LR-1 | On the P25 channel: three short P25 calls (about 2 s each) from the other radio, two talkgroups or two IDs, 6 s apart; open Tools > Last calls | all three P25 rows marked ">"; OK on each, oldest first, plays that call (its own voice, not the newest's); OK again stops ("Replay stopped") |
+| LR-2 | The same station twice, 10 s apart (two rows), then OK on the lower row | the earlier call plays, not the later one |
+| LR-3 | After LR-1: one long P25 call (12 s or more), then Tools > Last calls | only the long call's row is marked; it plays its last ~8 s; OK on an older P25 row: "No audio kept for this call" |
+| LR-4 | Three P25 calls of about 3 s each, different talkgroups, one right after the other (9 s in all); OK on the oldest row | all three marked; the oldest plays only its last ~2 s (8 s are kept in all: its start was overwritten); the other two play whole |
+| LR-5 | While an older call replays, the other radio starts a new P25 call | the replay stops at once and the live call is heard; afterwards the new call's row is marked and plays, starting a moment after the call's real start (its first frame came while the replay still ran) |
+| LR-6 | After LR-1, run Tools > Cross-band once (start and stop, no relay needed), back to the P25 channel, Tools > Last calls | no P25 row marked; OK on any: "No audio kept for this call" (the memory was lent and came back cleared) |
+| LR-7 | An encrypted P25 call, then OK on its row | "Encrypted" row, never marked, OK: "No audio kept for this call" |
+| LR-8 | The same station keys up twice on one talkgroup with about 3 s between; then (if the other radio can start mid-call, e.g. switching onto its signal late) a late entry re-keying within 5 s; then a call whose end fades out (walk the other radio away, or lower its power) for 2 s or more; then a unit-to-unit call to our ID; open Tools > Last calls | the 3 s re-key: two rows, each plays its own transmission (the upper the second); the late entry: one row that plays the newer transmission, while the station's older rows still play their own; the fading call's row is marked and plays; the private row is marked and plays the private call |
+
 Cross-band store and forward (Tools > Cross-band, docs/plus.md "Cross-band store and forward"). **Transmits**: attended
 only, amateur frequencies only, the owner's callsign as the radio name (the CW ID). Needs a DMR radio on A (2 m) and
 one on B (70 cm), or the SDR; an FM radio or the SDR on B to hear the CW ID.

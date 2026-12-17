@@ -144,7 +144,7 @@ def prepare(transform, install):
     prepare_p25_zone_scan(transform)
     prepare_plus_ui(transform)
     prepare_turkish(transform, install)
-    prepare_call_replay(transform)
+    prepare_call_replay(transform, install)
     prepare_map(transform, install)
     prepare_nxdn(transform, install)
     prepare_dmr_any(transform)
@@ -2305,11 +2305,13 @@ def prepare_art(transform, install):
     ])
 
 
-def prepare_call_replay(transform):
-    """Last call replay (CONFIG_CALL_REPLAY, receive only): the P25 channel receiver keeps the last call's IMBE
-    frames (8 s, 4.4 KB; p25_lab.c replay_tap) and Tools > Last call plays them again on the P25 channel in use.
+def prepare_call_replay(transform, install):
+    """Last call replay (CONFIG_CALL_REPLAY, receive only): the P25 channel receiver keeps the last 8 s of P25 voice
+    (IMBE frames, 4.4 KB; p25_lab.c replay_tap), up to 8 calls (replay_calls.h, installed as core/p25/replay_calls.h,
+    which p25_lab.c includes), and Tools > Last call(s) plays one again on the P25 channel in use.
     The RAM comes from the RTOS heap: 86 minutes on the radio left heap_min_free at 8,144 B (R12, 2026-11-17), so
     the heap gives 4 KB back with the replay on."""
+    install('core/p25/replay_calls.h', 'integration/radiofoundry/lastcall/replay_calls.h')
     transform('config/features.mk', [
         ('CONFIG_PLUS_UI ?= n\nFEATURES += PLUS_UI\n', 'CONFIG_PLUS_UI ?= n\nFEATURES += PLUS_UI\n'
          'CONFIG_CALL_REPLAY ?= n\nFEATURES += CALL_REPLAY\n'),
@@ -2338,7 +2340,7 @@ def prepare_call_replay(transform):
          '\t\tbool p25 = !rv->vfo && codeplug_mode_p25(rv->ch.mode);\n'
          '#if CONFIG_YSF\n\t\tp25 = p25 && !codeplug_mode_ysf(rv->ch.mode);\n#endif\n'
          '\t\tif (!p25) {\n\t\t\tui_toast(TR("Last call: go to a P25 channel"));\n\t\t\tbreak;\n\t\t}\n'
-         '\t\tif (p25_lab_replay_info(NULL, NULL, NULL) == 0 || !p25_lab_replay(1)) {\n'
+         '\t\tif (p25_lab_replay_info() == 0 || !p25_lab_replay(1)) {\n'
          '\t\t\tui_toast(TR("No call recorded yet"));\n\t\t\tbreak;\n\t\t}\n'
          '\t\tui_go_home();\n\t\tui_toast(TR("Playing the last call"));\n\t\tbreak;\n\t}\n'
          '#endif\n'
