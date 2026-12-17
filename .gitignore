@@ -804,6 +804,7 @@ __pycache__/
 
 # Web flasher (GitHub Pages, docs/web-flasher-plan.md): update only over an installed DDM32 Plus
 !/docs/web-flasher-plan.md
+!/docs/web-updater-radio-test.md
 !/web/
 !/web/**
 /web/releases/

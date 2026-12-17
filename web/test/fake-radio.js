@@ -71,6 +71,8 @@ export class FakeRadio extends ByteStream {
 			programFlip: null,	// {addr, mask}: programming the page holding addr leaves that byte XOR mask (wrong flash)
 			readFlip: null,		// {addr, mask}: op 0x05 reads of addr return the byte XOR mask (flash right, read wrong)
 			pullAfterWrites: null,	// the cable is pulled when this many erase/program commands were received
+			pullAtVerifyRead: null,	// the cable is pulled at the final verify: the first op 0x09 read of the program flash at or
+									// past this address after any erase/program command
 			dataCrcChangeAfterErase: null,	// a data-chip sector address whose CRC changes once anything was erased
 			slotChangeOnErase: null,	// {addr, byte}: this program flash byte changes at the first erase
 			garbleFlashCommand: null,	// the reply to the n-th erase/program command (1-based) has a wrong checksum
@@ -273,6 +275,11 @@ export class FakeRadio extends ByteStream {
 		case 0x09: {
 			const [m, sel] = this.select(p);
 			const addr = u32be(p, 6), cnt = p[10], compress = p[11] === 1;
+			if (m === "progmem" && this.flashCommands > 0 && this.inject.pullAtVerifyRead !== null && addr >= this.inject.pullAtVerifyRead) {
+				this.state = "gone";
+				setTimeout(() => this.markLost("the USB cable was unplugged (simulated)"), 0);
+				return false;
+			}
 			if (m === "progmem" && addr === 0 && this.inject.changeAfterRead) {
 				// the second full read starts: the flash has changed since the first
 				this.progmemPasses = (this.progmemPasses || 0) + 1;

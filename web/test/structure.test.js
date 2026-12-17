@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { TEXTS } from "../js/i18n.js";
+import { TEXTS, errorText, setLang } from "../js/i18n.js";
 
 const WEB = fileURLToPath(new URL("..", import.meta.url));
 const JS = path.join(WEB, "js");
@@ -172,4 +172,76 @@ test("every source file carries an SPDX line; MIT-derived files say so", async (
 		assert.match(head, /SPDX-License-Identifier: (GPL-3\.0-or-later|MIT)/, f);
 		if (mit.includes(f.replace(/\\/g, "/"))) assert.match(head, /SPDX-License-Identifier: MIT/, f);
 	}
+});
+
+test("the page has the help block, the licence footer and no leftover development wording", async () => {
+	const html = await readFile(path.join(WEB, "index.html"), "utf8");
+	assert.match(html, /<details id="help">/);
+	for (const k of ["help_does", "help_not", "help_browser", "help_port", "help_close", "help_entry", "help_front", "help_stop", "help_map", "help_official"]) {
+		assert.ok(html.includes(`data-t="${k}"`), `help item ${k}`);
+	}
+	// the footer's licence links point at files that exist
+	const links = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]).filter((h) => h !== "style.css");
+	assert.ok(links.includes("LICENSES/GPL-3.0-or-later.txt") && links.includes("LICENSES/RadioFoundry-MIT.txt"));
+	for (const h of links) {
+		assert.ok(!/^[a-z]+:/i.test(h), `${h} leaves the site`);
+		await readFile(path.join(WEB, h));
+	}
+	for (const [k, v] of Object.entries(TEXTS)) {
+		for (const l of ["tr", "en"]) assert.ok(!/\b(round|tur) ?[12]\b|TODO|lorem/i.test(v[l]), `${k}.${l} has development wording`);
+	}
+	// the buttons named inside texts are the buttons' own texts
+	for (const l of ["tr", "en"]) {
+		for (const b of ["btn_connect", "btn_radio_off", "btn_finish"]) {
+			const name = TEXTS[b][l];
+			const uses = Object.entries(TEXTS).filter(([k, v]) => k !== b && v[l].includes(`"${name}"`));
+			assert.ok(uses.length >= 1, `no text names the ${b} button as "${name}"`);
+		}
+	}
+});
+
+test("frame-busting: the page stops at the very start when it runs inside another site's frame", async () => {
+	const ui = code(await readFile(path.join(JS, "ui.js"), "utf8"));
+	const body = ui.slice(ui.indexOf("async function start()"));
+	const check = body.indexOf("window.top !== window.self");
+	assert.ok(check > 0, "start() compares window.top with window.self");
+	// before anything else of the start: before the port button can be enabled or a file is fetched
+	for (const later of ["isSecureContext", "fetchSiteBytes", "enable(\"connect\""]) assert.ok(check < body.indexOf(later), `the frame check comes after ${later}`);
+	assert.match(body.slice(check, body.indexOf("isSecureContext")), /say\("env", "env_framed", \{\}, "error"\);\s*return;/);
+	assert.ok(TEXTS.env_framed.tr && TEXTS.env_framed.en);
+});
+
+test("guard_refused says nothing was written only when no write had started", () => {
+	const e = { code: "guard_refused", params: { detail: "x" } };
+	for (const l of ["tr", "en"]) {
+		setLang(l);
+		const before = errorText(e), after = errorText(e, { written: true });
+		assert.equal(before, TEXTS.err_guard_refused[l].replace("{detail}", "x"));
+		assert.equal(after, TEXTS.err_guard_refused_written[l].replace("{detail}", "x"));
+		assert.ok(!/Nothing was written|Telsize yazılmadı/.test(after));
+	}
+	setLang("tr");
+	// codes without a _written text are unchanged
+	assert.equal(errorText({ code: "lost" }, { written: true }), TEXTS.err_lost.tr);
+});
+
+test("the Windows program is named by the Rust programmer's own labels (ddm32-gui i18n.rs), never the retired C# ones", async () => {
+	const rust = await readFile(path.join(WEB, "..", "rust", "crates", "ddm32-gui", "src", "i18n.rs"), "utf8");
+	const label = (key) => {
+		const m = rust.match(new RegExp(`\\("${key}",\\s*"([^"]*)",\\s*"([^"]*)"\\)`));
+		assert.ok(m, `i18n.rs has ${key}`);
+		return { tr: m[1], en: m[2] };
+	};
+	const want = { home_update: label("home_update"), c_quick: label("c_quick"), c_none: label("c_none") };
+	assert.equal(want.c_quick.tr, "Son yedeği kullan (hızlı güncelleme)");
+	for (const k of ["help_stop", "recovery_written"]) {
+		for (const l of ["tr", "en"]) for (const w of Object.values(want)) assert.ok(TEXTS[k][l].includes(`"${w[l]}"`), `${k}.${l} lacks "${w[l]}"`);
+	}
+	for (const k of ["write_warning", "recovery_unverified"]) {
+		for (const l of ["tr", "en"]) for (const w of [want.home_update, want.c_quick]) assert.ok(TEXTS[k][l].includes(`"${w[l]}"`), `${k}.${l} lacks "${w[l]}"`);
+	}
+	const retired = /son yedeğini kullan|Yedeksiz yükle|önerilmez|Use my last backup|Install without backup \(not|canlı panel|live panel|"Yedek al"|"Back up"/i;
+	for (const [k, v] of Object.entries(TEXTS)) for (const l of ["tr", "en"]) assert.ok(!retired.test(v[l]), `${k}.${l} names a C# program label`);
+	const docs = [path.join(WEB, "README.md"), path.join(WEB, "..", "docs", "web-updater-radio-test.md"), path.join(JS, "i18n.js")];
+	for (const f of docs) assert.ok(!retired.test(await readFile(f, "utf8")), `${path.basename(f)} names a C# program label`);
 });

@@ -93,7 +93,7 @@ export class ReadOnlySession {
 	}
 }
 
-// Round 2: the write steps on top of the read-only ones
+// The write steps on top of the read-only ones
 export class UpdateSession extends ReadOnlySession {
 	constructor(port, monitorImage, opts = {}) {
 		super(port, monitorImage, opts);
@@ -136,6 +136,18 @@ export class UpdateSession extends ReadOnlySession {
 		if (!this.receipt?.verified) throw valueError("order", "the restart comes after a verified install");
 		return restartRadio(this.port, this.host, { log: this.log });
 	}
+}
+
+// The recovery text (an i18n key) after a run stopped, or null: from what the page and the gate's frozen view know.
+// restarted: the radio restarted (the line closing is expected); verified: written and verified, only the restart
+// failed; writesDone: every planned frame was sent and every sector read back OK, but the final check did not finish
+// or did not pass; writesStarted: the write stopped part way.
+export function recoveryKey({ restarted = false, verified = false, writesDone = false, writesStarted = false } = {}) {
+	if (restarted) return null;
+	if (verified) return "recovery_verified";
+	if (writesDone) return "recovery_unverified";
+	if (writesStarted) return "recovery_written";
+	return null;
 }
 
 // Checks 5 and 6 on the live image: {detection, slotTag, build}; throws on any refusal

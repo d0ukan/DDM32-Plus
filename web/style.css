@@ -21,3 +21,7 @@ table.plan td { padding: 0 0.8rem 0 0; }
 button.danger { background: #b02a2a; color: #fff; border: 1px solid #7d1d1d; border-radius: 4px; }
 button.danger:disabled { background: #d9a3a3; }
 #recovery h2 { margin-top: 0; }
+details#help { background: #fff; border: 1px solid #d5dae0; border-radius: 6px; padding: 0.5rem 1rem; margin: 0.8rem 0; }
+details#help summary { cursor: pointer; font-weight: 600; }
+details#help li { margin: 0.35rem 0; }
+footer { max-width: 52rem; margin: 0 auto; padding: 0 1rem 1.5rem; font-size: 0.85rem; color: #4b5560; }

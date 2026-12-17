@@ -86,6 +86,11 @@ test("identify the live build: exact hash of application_size bytes and 0xFF up 
 	assert.equal((await identifyBuild(program(ffApp), [ffEntry])).version, "x");
 	// a bad size never matches
 	assert.equal(await identifyBuild(live, [{ ...entry, application_size: 0 }, { ...entry, application_size: SLOT }]), null);
+	// two signed lists name the same application: the plain vX.Y.Z release wins, whatever the order
+	const app3 = { ...entry, release: "v1.2.0-app3.2.1" }, plain = { ...entry, release: "v1.2.0" };
+	assert.equal((await identifyBuild(live, [app3, plain])).release, "v1.2.0");
+	assert.equal((await identifyBuild(live, [plain, app3])).release, "v1.2.0");
+	assert.equal((await identifyBuild(live, [app3])).release, "v1.2.0-app3.2.1");
 });
 
 test("capacity and the exact chip IDs", () => {

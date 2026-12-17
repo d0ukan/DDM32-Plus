@@ -127,14 +127,18 @@ export function readLooksWrong(program) {
 // entries: [{application_sha256, application_size, version, ...}] from verified manifests. Returns the entry or null.
 export async function identifyBuild(live, entries) {
 	const cache = new Map();
+	let first = null;
 	for (const e of entries) {
 		const size = e.application_size;
 		if (!Number.isInteger(size) || size <= 0 || size > SLOT - START) continue;
 		if (!isBlank(live.subarray(START + size, SLOT))) continue;
 		if (!cache.has(size)) cache.set(size, await sha256(live.subarray(START, START + size)));
-		if (cache.get(size) === e.application_sha256) return e;
+		if (cache.get(size) !== e.application_sha256) continue;
+		// several signed lists may name the same application (v1.2.3 and v1.2.3-app3.2.1): the plain vX.Y.Z wins
+		if (e.release === `v${e.version}`) return e;
+		first ??= e;
 	}
-	return null;
+	return first;
 }
 
 // plan.rs with_application: boot area + application + 0xFF up to the slot + the slot of base
@@ -156,7 +160,7 @@ export function changedSectors(original, target) {
 
 // plan.rs make_plan for "install_plus_no_backup", plus the web flasher's order (plan doc check 11): when anything
 // changes, sector 0xC000 (the vector table) is always in the plan, erased first and programmed last, so an interrupted
-// run leaves no start address. Display only in round 1: nothing here writes.
+// run leaves no start address. Only the plan: the write gate (install-gate.js) sends it.
 export async function makePlan(original, target) {
 	if (original.length !== SIZE || target.length !== SIZE) throw valueError("image_size", "Exact 1 MiB images required");
 	const todo = changedSectors(original, target);

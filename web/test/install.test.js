@@ -9,6 +9,7 @@ import assert from "node:assert/strict";
 import { concat, equal } from "../js/bytes.js";
 import { InstallGate, RESTART_REGISTERS, lastCheck, prepareInstall, restartFrames, runInstall, spiPacket } from "../js/install-gate.js";
 import { romBlocks, romGo } from "../js/guard.js";
+import { recoveryKey } from "../js/flow.js";
 import { packet } from "../js/monitor.js";
 import { openPackage } from "../js/package.js";
 import { makeSession, monitorImage, runTo } from "./session.js";
@@ -369,9 +370,44 @@ test("fault: a garbled reply to a page program -> monitor_no_reply, the command 
 	await s.port.close();
 });
 
+test("fault: the cable is pulled during the final verify read -> lost after all writes; writesDone, recovery_unverified, no restart", async () => {
+	const R = await rel();
+	const { s, e, sent } = await faultRun({ pullAtVerifyRead: 0x80000 }, "lost");
+	assert.equal(sent.length, expectedWrites(program(R.r100.app), program(R.r110.app)).length, "all writes done");
+	assert.ok(equal(s.fake.images.progmem, program(R.r110.app)), "the radio holds the target");
+	assert.equal(e.writesStarted, true);
+	assert.equal(e.writesDone, true);
+	assert.equal(s.port.guard.writesDone, true, "the frozen view keeps writesDone after the lock");
+	assert.ok(s.logs.some((l) => l.startsWith("CHECKPOINT all ")), "the run reached the final check");
+	assert.ok(!s.logs.some((l) => l.startsWith("CHECKPOINT verified")));
+	// the page's choice from the gate's view, as ui.js makes it
+	const view = s.port.guard;
+	assert.equal(recoveryKey({ writesStarted: view.writesStarted, writesDone: view.writesDone }), "recovery_unverified");
+	assert.deepEqual(s.fake.pokes, []);
+	assert.ok(!s.fake.restarted);
+	await s.port.close();
+});
+
+test("recovery text: unverified after all writes, written part way, none before writes or after a restart", async () => {
+	assert.equal(recoveryKey({}), null);
+	assert.equal(recoveryKey({ writesStarted: true }), "recovery_written");
+	assert.equal(recoveryKey({ writesStarted: true, writesDone: true }), "recovery_unverified");
+	assert.equal(recoveryKey({ writesStarted: true, writesDone: true, verified: true }), "recovery_verified");
+	assert.equal(recoveryKey({ writesStarted: true, writesDone: true, verified: true, restarted: true }), null);
+	// a cable pulled mid-sector: writes started, not done
+	const { s, e } = await faultRun({ pullAfterWrites: 5 }, "lost");
+	assert.equal(e.writesDone, false);
+	assert.equal(s.port.guard.writesDone, false);
+	assert.equal(recoveryKey({ writesStarted: s.port.guard.writesStarted, writesDone: s.port.guard.writesDone }), "recovery_written");
+	await s.port.close();
+});
+
 test("fault: a data-chip sector CRC changes -> verify_data after all writes, no restart", async () => {
 	const { s, e, sent } = await faultRun({ dataCrcChangeAfterErase: 0x800000 }, "verify_data");
 	assert.equal(e.params.addr, 0x800000);
+	// a failed final check: every write was done, so the page shows recovery_unverified, not "stopped part way"
+	assert.equal(e.writesDone, true);
+	assert.equal(recoveryKey({ writesStarted: true, writesDone: s.port.guard.writesDone }), "recovery_unverified");
 	assert.equal(sent.length, expectedWrites(program((await rel()).r100.app), program((await rel()).r110.app)).length, "all writes done");
 	await s.port.close();
 });

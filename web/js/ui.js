@@ -6,10 +6,10 @@
 // writer or the write gate's plan (install-gate.js).
 
 import { sha256, toHex } from "./bytes.js";
-import { UpdateSession } from "./flow.js";
+import { UpdateSession, recoveryKey } from "./flow.js";
 import { checkedMonitorImage } from "./guard.js";
 import { openGatedSerial, requestCablePort, serialErrorCode, serialSupported } from "./install-gate.js";
-import { errorText, getLang, setLang, t } from "./i18n.js";
+import { errorText, getLang, has, setLang, t } from "./i18n.js";
 import { ROM_TIMING } from "./link-config.js";
 import { CURRENT, PUBLIC_KEY_ID, hasWebCryptoEd25519, sigName, verifyManifest } from "./manifest.js";
 import { openPackage } from "./package.js";
@@ -30,6 +30,7 @@ const state = {
 	busy: false,
 	writing: false,		// erase/program running: leaving the page now can leave the radio unable to start
 	writesStarted: false,
+	writesDone: false,	// every planned frame sent and every sector read back OK; the final check may still be open
 	verified: false,
 	restarted: false,
 	prepared: null,
@@ -59,9 +60,12 @@ function say(step, key, params = {}, level = "info", { replace = false } = {}) {
 // a parameter given as {tkey} is itself a text, rendered in the current language
 const resolve = (params) => Object.fromEntries(Object.entries(params || {}).map(([k, v]) => [k, v && typeof v === "object" && "tkey" in v ? (v.tkey ? t(v.tkey) : "") : v]));
 
+// whether the radio may already hold written sectors (the gate's frozen view, or what the run reported)
+const writesStartedNow = () => !!(state.writesStarted || state.port?.guard?.writesStarted);
+
 function sayError(step, e) {
 	if (!state.status[step]) state.status[step] = [];
-	state.status[step].push({ error: e, level: "error" });
+	state.status[step].push({ error: e, written: writesStartedNow() || !!e?.writesStarted, level: "error" });
 	renderStatus(step);
 	log(`[${step}] ERROR ${e?.code || ""}: ${e?.message || e}`);
 }
@@ -77,10 +81,15 @@ function renderStatus(step) {
 	el.replaceChildren(...(state.status[step] || []).map((s) => {
 		const d = document.createElement("div");
 		d.className = s.level;
-		d.textContent = s.error ? t("error_prefix") + errorText(s.error) : s.text ?? t(s.key, resolve(s.params));
+		d.textContent = s.error ? t("error_prefix") + errorText(s.error, { written: s.written }) : s.notes ? notesText(s.notes) : s.text ?? t(s.key, resolve(s.params));
 		return d;
 	}));
 }
+
+// "stable" / "beta" in the page's language
+const channelText = (c) => (has(`channel_${c}`) ? t(`channel_${c}`) : c);
+// a release's own notes, in the page's language (the other one when that is empty)
+const notesText = (n) => (getLang() === "en" ? n.en || n.tr : n.tr || n.en) || "";
 
 function renderTexts() {
 	document.documentElement.lang = getLang();
@@ -146,11 +155,20 @@ function showRecovery(key) {
 }
 
 // After a failed write or restart: the gate is locked; only closing the port (and a new connection) is left
+// The recovery text for what is known now: the page's own state and the gate's frozen view
+function currentRecovery() {
+	const g = state.port?.guard;
+	if (g?.writesStarted) state.writesStarted = true;
+	if (g?.writesDone) state.writesDone = true;
+	return recoveryKey({ restarted: state.restarted, verified: state.verified, writesDone: state.writesDone, writesStarted: state.writesStarted });
+}
+
 function afterWriteFailure(e) {
 	if (e?.writesStarted) state.writesStarted = true;
+	if (e?.writesDone) state.writesDone = true;
 	if (e?.verified) state.verified = true;
-	if (state.verified) showRecovery("recovery_verified");
-	else if (state.writesStarted) showRecovery("recovery_written");
+	const key = currentRecovery();
+	if (key) showRecovery(key);
 	for (const id of RADIO_STEPS) enable(id, false);
 	enable("finish", !!state.port);
 	enable("connect", true);
@@ -174,6 +192,9 @@ async function step(stepId, fn) {
 			// closes this port first
 			if (state.port?.guard?.monitor) enable("radiooff", false);
 			enable("connect", true);
+		} else if (state.session && ["st4", "st6"].includes(stepId)) {
+			// a refused check or plan: nothing was written, but the radio still waits in loader mode
+			say(stepId, "stuck_hint", {}, "warning");
 		}
 	} finally {
 		await busy(false);
@@ -181,11 +202,10 @@ async function step(stepId, fn) {
 }
 
 function onLost() {
-	if (state.port?.guard?.writesStarted) state.writesStarted = true;
+	const key = currentRecovery();
 	if (state.restarted) {
 		// the radio restarted: the cable's end of the line closing is expected
-	} else if (state.verified) showRecovery("recovery_verified");
-	else if (state.writesStarted) showRecovery("recovery_written");
+	} else if (key) showRecovery(key);
 	else say("st9", "lost_text", {}, "error");
 	for (const id of RADIO_STEPS) enable(id, false);
 	enable("connect", true);
@@ -200,6 +220,13 @@ function onLost() {
 
 async function start() {
 	renderTexts();
+	// frame-busting: the page never runs inside another site's frame (that site could drive the clicks)
+	let framed = true;
+	try { framed = window.top !== window.self; } catch { framed = true; }
+	if (framed) {
+		say("env", "env_framed", {}, "error");
+		return;
+	}
 	let ok = true;
 	if (!window.isSecureContext) {
 		say("env", "env_insecure", {}, "error");
@@ -239,7 +266,7 @@ function renderBundled() {
 	sel.replaceChildren(...(items.length ? items : [null]).map((it, i) => {
 		const o = document.createElement("option");
 		o.value = String(i);
-		o.textContent = it ? `${it.e.version} (${it.e.channel}, ${it.r.manifest.created_utc.slice(0, 10)})` : t("no_bundled");
+		o.textContent = it ? `${it.e.version} (${channelText(it.e.channel)}, ${it.r.manifest.created_utc.slice(0, 10)})` : t("no_bundled");
 		return o;
 	}));
 	sel.disabled = !items.length;
@@ -276,7 +303,7 @@ $("connect").addEventListener("click", () => step("st1", async () => {
 	});
 	state.session = new UpdateSession(state.port, state.monitor, { log });
 	state.prepared = null;
-	state.writesStarted = state.verified = state.restarted = false;
+	state.writesStarted = state.writesDone = state.verified = state.restarted = false;
 	state.recovery = null;
 	$("recovery").hidden = true;
 	for (const id of ["st2", "st3", "st4", "st5", "st6", "st7", "st8", "st9"]) clearStatus(id);
@@ -363,7 +390,9 @@ $("check").addEventListener("click", () => step("st4", async () => {
 	clearStatus("st4");
 	const r = await state.session.checkInstalled([...state.releases.entries, ...state.extraEntries]);
 	state.build = r.build;
-	say("st4", "check_ok", { tag: r.slotTag, version: r.build.version, release: r.build.release || "" }, "ok");
+	// the firmware version ("1.2.3"), not a release tag such as "v1.2.3-app3.2.1"
+	say("st4", "check_ok", { tag: r.slotTag, version: r.build.version }, "ok");
+	if (r.build.release) log(`installed build listed in signed release ${r.build.release}`);
 	enable("usebundled", !!state.bundledItems?.length);
 	updatePlanButton();
 }));
@@ -378,9 +407,8 @@ async function chooseTarget(open) {
 	state.pkg = null;
 	const pkg = await open();
 	state.pkg = pkg;
-	say("st5", "target_ok", { version: pkg.entry.version, channel: pkg.entry.channel, sha: pkg.entry.application_sha256.slice(0, 16) }, "ok");
-	const notes = getLang() === "en" ? pkg.entry.notes.en : pkg.entry.notes.tr;
-	if (notes) state.status.st5.push({ text: notes, level: "info" });
+	say("st5", "target_ok", { version: pkg.entry.version, channel: has(`channel_${pkg.entry.channel}`) ? { tkey: `channel_${pkg.entry.channel}` } : pkg.entry.channel, sha: pkg.entry.application_sha256.slice(0, 16) }, "ok");
+	if (notesText(pkg.entry.notes || {})) state.status.st5.push({ notes: pkg.entry.notes, level: "info" });
 	renderStatus("st5");
 	updatePlanButton();
 }
@@ -396,6 +424,11 @@ $("usebundled").addEventListener("click", () => step("st5", async () => {
 }));
 
 $("files").addEventListener("change", () => step("st5", async () => {
+	// a new pick replaces the earlier choice, also when it fails
+	state.pkg = null;
+	clearStatus("st5");
+	clearStatus("st6");
+	updatePlanButton();
 	const files = [...$("files").files];
 	const by = (pred) => files.find(pred);
 	const zipF = by((f) => f.name.toLowerCase().endsWith(".zip"));
@@ -504,6 +537,8 @@ $("restart").addEventListener("click", () => step("st8", async () => {
 }));
 
 $("finish").addEventListener("click", () => step("st9", async () => {
+	// read the gate's view before the port closes
+	const key = currentRecovery();
 	if (state.port) await state.port.close();
 	state.port = null;
 	state.session = null;
@@ -513,7 +548,7 @@ $("finish").addEventListener("click", () => step("st9", async () => {
 	else if (state.verified) {
 		say("st9", "finish_after_verify", {}, "ok", { replace: true });
 		say("st9", "map_pack_note", {}, "warning");
-	} else if (state.writesStarted) showRecovery("recovery_written");
+	} else if (key) showRecovery(key);
 	else say("st9", "finish_text", {}, "ok", { replace: true });
 }));
 

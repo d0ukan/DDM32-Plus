@@ -1,8 +1,9 @@
 # Web flasher (GitHub Pages) - plan
 
-Status (2026-12-18): round 1 (read only) committed as 0ba1a91; round 2 (write gate, writes, final verify, restart,
-recovery) implemented in `web/` and tested only against the simulated radio. Not run on a real radio, nothing
-published, GitHub Pages not enabled. Owner decisions so far:
+Status (2026-12-18): v1 complete in `web/` (round 1 read only, 0ba1a91; round 2 write gate, writes, final verify,
+restart and recovery, 7ef9889; final polish: TR/EN texts, help block, licence footer). Tested only against the
+simulated radio and clicked through in a browser without a port; **not run on a real radio**. Owner's radio test:
+`docs/web-updater-radio-test.md` (W1-W4). Nothing published, GitHub Pages not enabled. Owner decisions so far:
 
 1. Study the upstream web Firmware Utility first.
 2. The first web version only **updates a radio that already runs DDM32 Plus**. A first install from stock stays in the

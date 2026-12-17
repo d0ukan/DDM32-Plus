@@ -16,9 +16,24 @@
 	<button id="lang" type="button"></button>
 </header>
 <main>
-	<p class="banner" data-t="round2_banner"></p>
+	<p class="banner" data-t="test_banner"></p>
 	<p data-t="only_plus"></p>
 	<p id="keyid" class="small"></p>
+	<details id="help">
+		<summary data-t="help_title"></summary>
+		<ul>
+			<li data-t="help_does"></li>
+			<li data-t="help_not"></li>
+			<li data-t="help_browser"></li>
+			<li data-t="help_port"></li>
+			<li data-t="help_close"></li>
+			<li data-t="help_entry"></li>
+			<li data-t="help_front"></li>
+			<li data-t="help_stop"></li>
+			<li data-t="help_map"></li>
+			<li data-t="help_official"></li>
+		</ul>
+	</details>
 	<div id="env" class="status"></div>
 	<div id="hidden" class="warn" hidden data-t="hidden_warning"></div>
 	<div id="recovery" class="warn" hidden>
@@ -54,6 +69,7 @@
 
 	<section id="s4">
 		<h2 data-t="step4"></h2>
+		<p data-t="step4_help"></p>
 		<button id="check" type="button" data-t="btn_check" disabled></button>
 		<div class="status" id="st4"></div>
 	</section>
@@ -70,6 +86,7 @@
 
 	<section id="s6">
 		<h2 data-t="step6"></h2>
+		<p data-t="step6_help"></p>
 		<button id="plan" type="button" data-t="btn_plan" disabled></button>
 		<div class="status" id="st6"></div>
 	</section>
@@ -102,5 +119,9 @@
 		<button id="savelog" type="button" data-t="btn_save_log"></button>
 	</section>
 </main>
+<footer>
+	<p data-t="footer"></p>
+	<p><span data-t="footer_licences"></span> <a href="LICENSES/GPL-3.0-or-later.txt">GPL-3.0-or-later</a> · <a href="LICENSES/RadioFoundry-MIT.txt">RadioFoundry MIT</a></p>
+</footer>
 </body>
 </html>

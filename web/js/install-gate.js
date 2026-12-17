@@ -176,6 +176,9 @@ export class InstallGate {
 		this.reset = [];
 		this.resetIndex = 0;
 		this.lockReason = "";
+		// every planned frame was sent and every sector read back OK (stays true after a later lock): the page then
+		// tells the user the final check did not finish, not that the write stopped part way
+		this.writesDone = false;
 		this.original = null;
 		this.target = null;
 		this.dataBefore = null;
@@ -279,6 +282,7 @@ export class InstallGate {
 			throw valueError("writes_incomplete", "Write plan incomplete");
 		}
 		this.state = "written";
+		this.writesDone = true;
 	}
 
 	// InstallPort::authorize_reset and fast_install.rs's slot check: the whole program flash equals the target, the
@@ -335,6 +339,7 @@ export class GatedPort {
 				locked: gate.state === "locked",
 				lockReason: gate.lockReason,
 				writesStarted: gate.index > 0,
+				writesDone: gate.writesDone,
 			}),
 		});
 		Object.defineProperty(this, "send", {
@@ -490,7 +495,7 @@ export async function runInstall(port, host, { confirmed = false, log = () => {}
 		gate.lock(e?.message || String(e));
 		const started = gate.index > 0;
 		log(`CHECKPOINT STOPPED (${started ? `after ${gate.index} of ${gate.frames.length} planned frames` : "before the first write"}): ${e?.message || e}`);
-		throw Object.assign(e instanceof Error ? e : new Error(String(e)), { writesStarted: started });
+		throw Object.assign(e instanceof Error ? e : new Error(String(e)), { writesStarted: started, writesDone: gate.writesDone });
 	} finally {
 		host.retries = saved;
 	}
