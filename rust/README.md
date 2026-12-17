@@ -11,7 +11,7 @@ Licence: GPL-3.0-or-later (dependencies: [THIRD_PARTY.md](THIRD_PARTY.md)).
 
 ```
 rust/
-  Cargo.toml                 workspace (version 3.2.0)
+  Cargo.toml                 workspace (version 3.2.1)
   crates/ddm32-core/         everything that is not the window
     src/crypto/ed25519.rs        Ed25519 verify (a port of the RFC 8032 reference code, as the C# and Python ones)
     src/releases/                signed manifest checks, version order and labels, release list, downloads, local folder
@@ -244,9 +244,29 @@ steps wait while it holds the port. Details: docs/plus.md "Search log on the PC"
 
 Inside it: `backups/` (every backup and every install log: the user never chooses another folder; updates and the
 uninstaller never delete it), `releases/` (downloaded releases), `updates/` (program updates), `packs/` (data
-packs), `logs/` (search log CSVs, `update-check.log`), `settings.json`. On Windows the older programs' backup folders (`%LOCALAPPDATA%\DDM32Plus`, `DDM25Plus`, and the
+packs), `logs/` (search log CSVs, `update-check.log`, `startup.log`, `crash.log`, the renderer marker), `settings.json`. On Windows the older programs' backup folders (`%LOCALAPPDATA%\DDM32Plus`, `DDM25Plus`, and the
 C# install folder when this program lives elsewhere) are found and read, never changed. `DDM32_DATA` overrides the
 folder (tests, screenshots).
+
+## Window does not open / software renderer
+
+The window draws with OpenGL (Slint's FemtoVG renderer). On a PC without a usable OpenGL driver (old or missing GPU
+driver, some remote desktops and virtual machines) that fails inside the event loop, and the release program has no
+console, so it used to close without a word. Now (`crates/ddm32-gui/src/startup.rs`):
+
+- an error from the window or its event loop before the window has been up 3 s is written to `logs/startup.log`, the
+  marker `logs/software-renderer` is written and the program starts itself again with the same arguments and
+  `SLINT_BACKEND=winit-software` (Slint's software renderer: no GPU needed, slower). The relaunched program never
+  relaunches again. A later error (the window was already up) only logs and shows the box.
+- a start that dies in its first seconds without an error (a crash inside the GPU driver) leaves `logs/renderer-probe`;
+  the next start sees it and uses the software renderer from then on (not when the probe's program still runs: a
+  second start within the first one's 3 s).
+- when the software renderer fails too, a message box (Turkish and English) shows the error and the log's full path.
+- every panic is appended to `logs/crash.log` (a worker's panic still only ends its step; a panic on the window's
+  thread shows the box). When `logs/` cannot be written, the files go to the temp folder (`ddm32plus-*.log`).
+
+**Back to the GPU renderer:** delete `logs/software-renderer` in the data folder. `SLINT_BACKEND=winit-software`
+forces the software renderer for one start.
 
 ## Keyboard, screen readers, high DPI
 

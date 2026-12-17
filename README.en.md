@@ -35,7 +35,7 @@ P25, DMR, YSF, NXDN, dPMR, APRS, an offline map of Turkey, satellite tracking an
 Replacement firmware for the DM-32UV handheld. It adds many digital modes including P25, a map, a repeater list,
 satellite tracking and dozens of tools. The radio runs in Turkish by default; English can be chosen.
 
-- **Latest release:** [v1.2.3](https://github.com/d0ukan/DDM32-Plus/releases/tag/v1.2.3) (2026-12-01), programmer 3.2.0.
+- **Latest release:** [v1.2.3-app3.2.1](https://github.com/d0ukan/DDM32-Plus/releases/tag/v1.2.3-app3.2.1) (2026-12-17): firmware 1.2.3, programmer 3.2.1.
 - **How well tested:** a stable line since v1.0.0. Every feature passes host tests, but **many changes after 1.0.2 have
   not yet been fully tried on a radio**. [CHANGELOG.md](CHANGELOG.md) says per release what ran on a radio; the radio
   test list is [`docs/plus-radio-test.md`](docs/plus-radio-test.md).

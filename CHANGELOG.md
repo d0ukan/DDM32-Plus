@@ -18,6 +18,20 @@ Host-tested only; not yet run on the radio (docs/plus-radio-test.md LR-1 ... LR-
   called-unit change); a unit-to-unit call is matched by the unit called. A call that cut a replay short is recorded
   from slightly after its start. A row and its recording are paired by the call log's call number. RAM +120 B, flash +524 B.
 
+## v1.2.3-app3.2.1 (2026-12-17, programmer 3.2.1 only)
+
+Firmware 1.2.3 unchanged (the same image as v1.2.3); this release only brings programmer 3.2.1.
+
+- **Programmer 3.2.1: the window no longer closes without a word.** 3.2.0 opened and closed at once on a friend's
+  Windows PC. The likely cause: the window's OpenGL renderer fails there (old or missing graphics driver, a virtual
+  machine, some remote desktops), and in Slint 1.16 that failure happens inside the event loop, after Slint's own
+  renderer fallback. Now the program logs it to `logs\startup.log`, restarts itself once with the software renderer
+  and keeps using it (`logs\software-renderer`; delete that file to go back). A start that dies in its first seconds
+  (e.g. a crash inside a graphics driver) makes the next start use the software renderer. If the window still cannot
+  open, or the program crashes, a Windows error box (Turkish and English) shows the error and the log file
+  (`logs\startup.log`, `logs\crash.log`). **Not tested on the affected PC**; tested on our PC and with fakes only
+  (rust/README.md "Window does not open / software renderer").
+
 ## v1.2.3 (2026-12-01)
 
 Host-tested only; not yet run on the radio (docs/plus-radio-test.md PB1 ... PB3). The programmer stays 3.2.0.
