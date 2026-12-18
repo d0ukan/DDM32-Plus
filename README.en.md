@@ -62,7 +62,7 @@ More: the programmer [`rust/README.md`](rust/README.md) (source: [`rust/`](rust/
 **already runs DDM32 Plus**, in **Chrome or Edge** on a desktop computer (Web Serial). A first install from stock,
 backups and data packs stay with the Windows program.
 
-The page is **not published yet**; it is being tested on a radio now. Until then use the Windows program above.
+The page is **not published yet** and has not been tested on a radio yet. Until then use the Windows program above.
 Details: [`web/README.md`](web/README.md).
 
 ## What's in it?

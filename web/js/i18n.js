@@ -92,6 +92,10 @@ const T = {
 		tr: "Bu Chrome/Edge'de Web Serial yok: tarayıcı çok eski, bir telefon tarayıcısı veya Web Serial bir kuralla kapatılmış. Bilgisayarda Chrome veya Edge'i güncelleyin ya da Windows programını kullanın.",
 		en: "This Chrome/Edge has no Web Serial: the browser is too old, a phone browser, or Web Serial is turned off by a policy. Update Chrome or Edge on a computer, or use the Windows program.",
 	},
+	env_start_failed: {
+		tr: "Sayfa başlatılamadı (beklenmeyen hata; ayrıntı Günlük'te). Sayfayı yenileyin; yine olursa Günlüğü kaydedip gönderin ve Windows programını kullanın.",
+		en: "The page could not start (unexpected error; details in the Log). Reload the page; if it happens again, save the Log, send it, and use the Windows program.",
+	},
 	env_old_browser: {
 		tr: "Bu tarayıcı çok eski: sayfanın kullandığı özellikler eksik. Chrome veya Edge'i güncelleyin ya da Windows programını kullanın.",
 		en: "This browser is too old: features the page uses are missing. Update Chrome or Edge, or use the Windows program.",

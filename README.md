@@ -62,7 +62,7 @@ Daha fazlası: programlayıcı [`rust/README.md`](rust/README.md) (kaynak: [`rus
 çalışan** bir telsizi, bilgisayarda **Chrome veya Edge** ile (Web Serial) günceller. Stoktan ilk kurulum, yedek ve
 veri paketleri yine Windows programındadır.
 
-Sayfa **henüz yayımlanmadı**; şu an gerçek bir telsizde deneniyor. O zamana kadar yukarıdaki Windows programını
+Sayfa **henüz yayımlanmadı** ve gerçek telsizde henüz denenmedi. O zamana kadar yukarıdaki Windows programını
 kullanın. Ayrıntılar: [`web/README.md`](web/README.md).
 
 ## Neler var?

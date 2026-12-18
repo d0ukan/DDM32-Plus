@@ -585,4 +585,8 @@ $("savelog").addEventListener("click", async () => {
 // keep the hash helpers reachable for the log of a saved read
 export { sha256, toHex };
 
-start().catch((e) => log(`start failed: ${e?.message || e}`));
+start().catch((e) => {
+	log(`start failed: ${e?.message || e}`);
+	enable("connect", false);
+	say("env", "env_start_failed", {}, "error");
+});
