@@ -7,6 +7,7 @@
 
 import { sha256, toHex } from "./bytes.js";
 import { UpdateSession, recoveryKey } from "./flow.js";
+import { LEVEL_PREFIX, ed25519Line, environmentChecks, monitorFailureLines, releaseLines } from "./env.js";
 import { checkedMonitorImage } from "./guard.js";
 import { openGatedSerial, requestCablePort, serialErrorCode, serialSupported } from "./install-gate.js";
 import { errorText, getLang, has, setLang, t } from "./i18n.js";
@@ -81,7 +82,9 @@ function renderStatus(step) {
 	el.replaceChildren(...(state.status[step] || []).map((s) => {
 		const d = document.createElement("div");
 		d.className = s.level;
-		d.textContent = s.error ? t("error_prefix") + errorText(s.error, { written: s.written }) : s.notes ? notesText(s.notes) : s.text ?? t(s.key, resolve(s.params));
+		// the level in words too, not by colour alone (an error already starts with "Stopped:")
+		const prefix = !s.error && LEVEL_PREFIX[s.level] ? t(LEVEL_PREFIX[s.level]) : "";
+		d.textContent = prefix + (s.error ? t("error_prefix") + errorText(s.error, { written: s.written }) : s.notes ? notesText(s.notes) : s.text ?? t(s.key, resolve(s.params)));
 		return d;
 	}));
 }
@@ -93,8 +96,12 @@ const notesText = (n) => (getLang() === "en" ? n.en || n.tr : n.tr || n.en) || "
 
 function renderTexts() {
 	document.documentElement.lang = getLang();
+	document.title = t("title");
 	for (const el of document.querySelectorAll("[data-t]")) el.textContent = t(el.dataset.t);
 	$("lang").textContent = t("lang_switch");
+	// the button's own text is in the other language
+	$("lang").lang = getLang() === "tr" ? "en" : "tr";
+	for (const pr of document.querySelectorAll("progress")) setProgress(pr, pr.value, pr.max);
 	$("keyid").textContent = t("key_id", { id: PUBLIC_KEY_ID });
 	if (state.recovery) $("recoverytext").textContent = t(state.recovery);
 	for (const step of Object.keys(state.status)) renderStatus(step);
@@ -121,6 +128,14 @@ async function busy(on) {
 function enable(id, on = true) {
 	$(id).dataset.enabled = on ? "1" : "0";
 	$(id).disabled = !on || state.busy;
+}
+
+// A progress bar's value, also as words for screen readers ("45%")
+function setProgress(pr, value, max = pr.max) {
+	pr.max = max;
+	pr.value = value;
+	const pct = Math.floor((100 * value) / (max || 1));
+	pr.setAttribute("aria-valuetext", t("progress_text", { pct }));
 }
 
 document.addEventListener("visibilitychange", async () => {
@@ -219,6 +234,8 @@ function onLost() {
 // ---- startup ---------------------------------------------------------------------------------------------------------
 
 async function start() {
+	// the module runs: the static "the page did not start" notice goes
+	$("nostart").hidden = true;
 	renderTexts();
 	// frame-busting: the page never runs inside another site's frame (that site could drive the clicks)
 	let framed = true;
@@ -227,37 +244,44 @@ async function start() {
 		say("env", "env_framed", {}, "error");
 		return;
 	}
-	let ok = true;
-	if (!window.isSecureContext) {
-		say("env", "env_insecure", {}, "error");
-		ok = false;
-	}
-	if (!serialSupported()) {
-		say("env", "env_no_serial", {}, "error");
-		ok = false;
-	}
-	if (ok) say("env", "env_ok", {}, "ok");
-	if (!("showSaveFilePicker" in window)) say("env", "env_no_picker", {}, "info");
-	const wc = await hasWebCryptoEd25519();
-	say("env", "env_ed25519", { wc: { tkey: wc ? "env_ed25519_wc" : "" } }, "info");
+	const env = environmentChecks({
+		framed: false,
+		secure: window.isSecureContext,
+		protocol: location.protocol,
+		hostname: location.hostname,
+		serial: serialSupported(),
+		subtle: !!globalThis.crypto?.subtle,
+		modern: typeof Array.prototype.at === "function" && typeof DecompressionStream === "function" && typeof Blob.prototype.stream === "function",
+		chromium: ["Chrome/", "Chromium/", "Edg/"].some((x) => (navigator.userAgent || "").includes(x)),
+		picker: "showSaveFilePicker" in window,
+	});
+	for (const l of env.lines) say("env", l.key, l.params, l.level);
+	if (env.stop) return;
+	let ok = env.connect;
+	say("env", ed25519Line(await hasWebCryptoEd25519()).key, {}, "info");
 	try {
 		state.monitor = await checkedMonitorImage(await fetchSiteBytes("assets/ram-monitor.bin"));
 		say("env", "monitor_loaded", {}, "ok");
 	} catch (e) {
-		sayError("env", e);
+		log(`monitor: ${e?.message || e}`);
+		for (const l of monitorFailureLines(e)) {
+			if (l.error) sayError("env", l.error);
+			else say("env", l.key, l.params, l.level);
+		}
 		ok = false;
 	}
+	let set = null, failure = null;
 	try {
-		state.releases = await loadReleaseSet(fetchSiteBytes, { log });
-		const z = state.releases.releases.reduce((a, r) => a + r.zips.length, 0);
-		say("env", "releases_loaded", { n: state.releases.releases.length, z }, "ok");
+		set = await loadReleaseSet(fetchSiteBytes, { log });
+		state.releases = set;
 	} catch (e) {
-		log(`releases: ${e.message}`);
-		say("env", "releases_missing", {}, "warning");
+		failure = e;
+		log(`releases: ${e?.message || e}`);
 	}
+	for (const l of releaseLines(set, failure)) say("env", l.key, l.params, l.level);
 	renderBundled();
 	enable("connect", ok);
-	enable("files", true);
+	enable("files", env.files);
 }
 
 function renderBundled() {
@@ -319,10 +343,7 @@ $("radiooff").addEventListener("click", () => step("st2", async () => {
 	pr.hidden = false;
 	await state.session.enter({
 		waitMs: ROM_TIMING.entryWaitMs,
-		onProgress: (done, total) => {
-			pr.max = total;
-			pr.value = done;
-		},
+		onProgress: (done, total) => setProgress(pr, done, total),
 	});
 	const { clockHz } = await state.session.configure();
 	const chips = await state.session.identifyChips();
@@ -336,10 +357,10 @@ $("read").addEventListener("click", () => step("st3", async () => {
 	clearStatus("st3");
 	const pr = $("pr3");
 	pr.hidden = false;
-	pr.max = 3;
+	setProgress(pr, 0, 3);
 	let last = -1;
 	const { live, sha256: sha } = await state.session.readProgramTwice((pass, done, total) => {
-		pr.value = pass - 1 + done / total;
+		setProgress(pr, pass - 1 + done / total);
 		const pct = Math.floor((done * 100) / total);
 		if (Math.floor(pct / 25) !== last) {
 			last = Math.floor(pct / 25);
@@ -349,7 +370,7 @@ $("read").addEventListener("click", () => step("st3", async () => {
 	state.live = live;
 	state.liveSha = sha;
 	say("st3", "read_ok", { sha }, "ok");
-	const data = await state.session.dataCrcs((done, total) => { pr.value = 2 + done / total; });
+	const data = await state.session.dataCrcs((done, total) => setProgress(pr, 2 + done / total));
 	say("st3", "data_ok", { sha: data.sha256.slice(0, 16) }, "ok");
 	enable("save", true);
 	enable("read", false);
@@ -497,8 +518,7 @@ $("write").addEventListener("click", async () => {
 		for (const id of ["understood", "extra", "write"]) enable(id, false);
 		const pr = $("pr7");
 		pr.hidden = false;
-		pr.max = 3;
-		pr.value = 0;
+		setProgress(pr, 0, 3);
 		let last = "";
 		state.writing = true;
 		try {
@@ -507,7 +527,7 @@ $("write").addEventListener("click", async () => {
 					if (phase === "write") state.writesStarted = true;
 					else state.writing = false;
 					const base = phase === "write" ? 0 : phase === "verify" ? 1 : 2;
-					pr.value = base + (total ? done / total : 1);
+					setProgress(pr, base + (total ? done / total : 1));
 					const mark = `${phase}${Math.floor((done * 10) / (total || 1))}`;
 					if (mark !== last) {
 						last = mark;

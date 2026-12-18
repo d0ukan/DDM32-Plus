@@ -56,6 +56,15 @@ More: the programmer [`rust/README.md`](rust/README.md) (source: [`rust/`](rust/
 [`win/README.md`](win/README.md) and [`win/docs/kullanim.md`](win/docs/kullanim.md), the old Python program
 [`pc/`](pc/) (its backups in `%LOCALAPPDATA%\DDM32Plus` are found by the new program).
 
+## Updating from the web (in testing)
+
+[`web/`](web/) holds a page that updates an installed DDM32 Plus from the browser: it updates only a radio that
+**already runs DDM32 Plus**, in **Chrome or Edge** on a desktop computer (Web Serial). A first install from stock,
+backups and data packs stay with the Windows program.
+
+The page is **not published yet**; it is being tested on a radio now. Until then use the Windows program above.
+Details: [`web/README.md`](web/README.md).
+
 ## What's in it?
 
 **Modes**

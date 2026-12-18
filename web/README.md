@@ -44,6 +44,16 @@ verifies. Any failure stops at once, locks the session (no retry, no restart) an
 - The page refuses to run inside another site's frame (`window.top !== window.self`): open it directly.
 - Step 4 shows the installed firmware version ("1.2.3"); when several signed lists name the same application (v1.2.3
   and v1.2.3-app3.2.1) the plain vX.Y.Z release is the one recognised.
+- `js/env.js` decides at start what the page can do and says why in TR/EN (tested in `test/env.test.js`): inside a frame,
+  opened as a file, plain http on another host (the browser then hides Web Serial and WebCrypto: the page stops), a
+  browser too old for the page's features, no Web Serial (an old Chrome/Edge gets its own text; the files can still
+  be checked), no WebCrypto Ed25519 (the page's own verifier decides alone), the RAM monitor missing or damaged (radio
+  steps off), and the release list missing, damaged, unreachable or without valid entries (hand-picked files still
+  work). Until `js/ui.js` runs, a static notice in both languages says the page did not start.
+- Accessibility: every input has a label, statuses are polite live regions, the recovery box is an alert, progress bars
+  are named and carry a percentage text, focus is always visible, each status line starts with its level in words
+  (not colour alone), and the page's `lang` follows the TR/EN switch (checked by `test/structure.test.js`, including the
+  colour contrast of the warnings).
 - `js/i18n.js` holds every text in Turkish and English; every error code has an actionable text (checked by
   `test/structure.test.js`).
 
@@ -82,4 +92,4 @@ status, erase and page program, and injected faults: erase timeout, wrong progra
 read-back, cable pulled mid-sector, cable pulled during the final verify read, garbled reply, data-chip CRC change, codec
 slot change) and only synthetic images;
 no test opens a serial port. `test/install.test.js` covers the writes. They also check the real signed manifests and zips in
-`pc/dist/release-*` when that folder exists.
+`pc/dist/release-*` when that folder exists. CI (`.github/workflows/web-tests.yml`) runs them on Node 24 without `pc/dist`, so those checks skip there.

@@ -16,6 +16,11 @@
 	<button id="lang" type="button"></button>
 </header>
 <main>
+	<!-- shown until js/ui.js starts: a browser that cannot run the page still says why (no inline script: CSP) -->
+	<div id="nostart" class="warn" role="status">
+		<p lang="tr">Sayfa başlamadı. Bilgisayarda güncel Chrome veya Edge kullanın, JavaScript açık olsun; sayfayı dosya olarak değil, https ile resmi adresinden veya kendi bilgisayarınızda 127.0.0.1 adresiyle açın. Olmazsa Windows programını kullanın.</p>
+		<p lang="en">The page did not start. Use an up-to-date Chrome or Edge on a computer with JavaScript on; open the page over https at its official address or on your own computer at 127.0.0.1, not as a file. Otherwise use the Windows program.</p>
+	</div>
 	<p class="banner" data-t="test_banner"></p>
 	<p data-t="only_plus"></p>
 	<p id="keyid" class="small"></p>
@@ -34,88 +39,88 @@
 			<li data-t="help_official"></li>
 		</ul>
 	</details>
-	<div id="env" class="status"></div>
-	<div id="hidden" class="warn" hidden data-t="hidden_warning"></div>
-	<div id="recovery" class="warn" hidden>
+	<div id="env" class="status" role="status" aria-live="polite"></div>
+	<div id="hidden" class="warn" role="alert" hidden data-t="hidden_warning"></div>
+	<div id="recovery" class="warn" role="alert" hidden>
 		<h2 data-t="recovery_title"></h2>
 		<p id="recoverytext"></p>
 	</div>
 
 	<section id="s1">
-		<h2 data-t="step1"></h2>
+		<h2 id="h-s1" data-t="step1"></h2>
 		<p data-t="step1_help"></p>
 		<label><input type="checkbox" id="showall"> <span data-t="show_all"></span></label>
-		<button id="connect" type="button" data-t="btn_connect"></button>
-		<div class="status" id="st1"></div>
+		<button id="connect" type="button" data-t="btn_connect" disabled></button>
+		<div class="status" id="st1" role="status" aria-live="polite" aria-labelledby="h-s1"></div>
 	</section>
 
 	<section id="s2">
-		<h2 data-t="step2"></h2>
+		<h2 id="h-s2" data-t="step2"></h2>
 		<p data-t="step2_help"></p>
 		<button id="radiooff" type="button" data-t="btn_radio_off" disabled></button>
-		<progress id="pr2" max="1" value="0" hidden></progress>
-		<div class="status" id="st2"></div>
+		<progress id="pr2" max="1" value="0" aria-labelledby="h-s2" hidden></progress>
+		<div class="status" id="st2" role="status" aria-live="polite" aria-labelledby="h-s2"></div>
 	</section>
 
 	<section id="s3">
-		<h2 data-t="step3"></h2>
+		<h2 id="h-s3" data-t="step3"></h2>
 		<p data-t="step3_help"></p>
 		<button id="read" type="button" data-t="btn_read" disabled></button>
-		<progress id="pr3" max="1" value="0" hidden></progress>
-		<div class="status" id="st3"></div>
+		<progress id="pr3" max="1" value="0" aria-labelledby="h-s3" hidden></progress>
+		<div class="status" id="st3" role="status" aria-live="polite" aria-labelledby="h-s3"></div>
 		<button id="save" type="button" data-t="btn_save" disabled></button>
 		<p class="small" data-t="save_private"></p>
 	</section>
 
 	<section id="s4">
-		<h2 data-t="step4"></h2>
+		<h2 id="h-s4" data-t="step4"></h2>
 		<p data-t="step4_help"></p>
 		<button id="check" type="button" data-t="btn_check" disabled></button>
-		<div class="status" id="st4"></div>
+		<div class="status" id="st4" role="status" aria-live="polite" aria-labelledby="h-s4"></div>
 	</section>
 
 	<section id="s5">
-		<h2 data-t="step5"></h2>
-		<p data-t="bundled"></p>
+		<h2 id="h-s5" data-t="step5"></h2>
+		<p><label for="bundled" data-t="bundled"></label></p>
 		<select id="bundled"></select>
 		<button id="usebundled" type="button" data-t="btn_use_bundled" disabled></button>
-		<p data-t="manual"></p>
-		<input type="file" id="files" multiple accept=".zip,.json,.sig">
-		<div class="status" id="st5"></div>
+		<p><label for="files" data-t="manual"></label></p>
+		<input type="file" id="files" multiple accept=".zip,.json,.sig" disabled>
+		<div class="status" id="st5" role="status" aria-live="polite" aria-labelledby="h-s5"></div>
 	</section>
 
 	<section id="s6">
-		<h2 data-t="step6"></h2>
+		<h2 id="h-s6" data-t="step6"></h2>
 		<p data-t="step6_help"></p>
 		<button id="plan" type="button" data-t="btn_plan" disabled></button>
-		<div class="status" id="st6"></div>
+		<div class="status" id="st6" role="status" aria-live="polite" aria-labelledby="h-s6"></div>
 	</section>
 
 	<section id="s7">
-		<h2 data-t="step7"></h2>
+		<h2 id="h-s7" data-t="step7"></h2>
 		<p class="warn" data-t="write_warning"></p>
 		<label><input type="checkbox" id="understood" disabled> <span data-t="write_understood"></span></label><br>
 		<label id="extrabox" hidden><input type="checkbox" id="extra" disabled> <span data-t="write_extra"></span></label>
 		<div><button id="write" type="button" class="danger" data-t="btn_write" disabled></button></div>
-		<progress id="pr7" max="1" value="0" hidden></progress>
-		<div class="status" id="st7"></div>
+		<progress id="pr7" max="1" value="0" aria-labelledby="h-s7" hidden></progress>
+		<div class="status" id="st7" role="status" aria-live="polite" aria-labelledby="h-s7"></div>
 	</section>
 
 	<section id="s8">
-		<h2 data-t="step8"></h2>
+		<h2 id="h-s8" data-t="step8"></h2>
 		<button id="restart" type="button" data-t="btn_restart" disabled></button>
-		<div class="status" id="st8"></div>
+		<div class="status" id="st8" role="status" aria-live="polite" aria-labelledby="h-s8"></div>
 	</section>
 
 	<section id="s9">
-		<h2 data-t="step9"></h2>
+		<h2 id="h-s9" data-t="step9"></h2>
 		<button id="finish" type="button" data-t="btn_finish" disabled></button>
-		<div class="status" id="st9"></div>
+		<div class="status" id="st9" role="status" aria-live="polite" aria-labelledby="h-s9"></div>
 	</section>
 
 	<section id="logbox">
-		<h2 data-t="log"></h2>
-		<pre id="log"></pre>
+		<h2 id="h-log" data-t="log"></h2>
+		<pre id="log" tabindex="0" aria-labelledby="h-log"></pre>
 		<button id="savelog" type="button" data-t="btn_save_log"></button>
 	</section>
 </main>

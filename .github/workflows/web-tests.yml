@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The web updater (web/): its node tests on Node 24, no npm packages, no serial port (a simulated radio only). The real
+# signed releases in pc/dist are not in git, so the checks that need them skip here. Nothing is built, deployed or
+# published from this workflow.
+name: web-tests
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "web/**"
+      - ".github/workflows/web-tests.yml"
+      - "rust/crates/ddm32-gui/src/i18n.rs"
+      - "rust/tests/fixtures/python-results.json"
+      - "docs/web-updater-radio-test.md"
+  pull_request:
+    paths:
+      - "web/**"
+      - ".github/workflows/web-tests.yml"
+      - "rust/crates/ddm32-gui/src/i18n.rs"
+      - "rust/tests/fixtures/python-results.json"
+      - "docs/web-updater-radio-test.md"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Tests
+        run: node --test "web/test/*.test.js"

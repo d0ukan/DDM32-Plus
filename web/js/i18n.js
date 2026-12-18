@@ -73,8 +73,12 @@ const T = {
 
 	env_ok: { tr: "Tarayıcı uygun.", en: "The browser is suitable." },
 	env_insecure: {
-		tr: "Sayfa güvenli bir bağlantıyla açılmadı (https, localhost veya 127.0.0.1 gerekir). Seri port kullanılamaz.",
-		en: "The page was not opened over a secure connection (https, localhost or 127.0.0.1 is needed). The serial port cannot be used.",
+		tr: "Sayfa güvenli bir bağlantıyla açılmadı ({host} üzerinden düz http). Tarayıcı burada seri portu ve imza denetimini kapatır, sayfa hiçbir şey yapamaz. Sayfayı https ile resmi adresinden veya kendi bilgisayarınızdan 127.0.0.1 veya localhost adresiyle açın.",
+		en: "The page was not opened over a secure connection (plain http on {host}). Here the browser turns off the serial port and the signature check, so the page can do nothing. Open it over https at its official address, or on your own computer at 127.0.0.1 or localhost.",
+	},
+	env_file: {
+		tr: "Sayfa dosya olarak (file://) açılmış; tarayıcı böyle çalıştırmaz. Klasörde \"python -m http.server 8000 --bind 127.0.0.1\" çalıştırıp tarayıcıda 127.0.0.1:8000 adresini açın, ya da resmi adresi kullanın.",
+		en: "The page was opened as a file (file://); the browser does not run it that way. Run \"python -m http.server 8000 --bind 127.0.0.1\" in its folder and open 127.0.0.1:8000 in the browser, or use the official address.",
 	},
 	env_framed: {
 		tr: "Bu sayfa başka bir sitenin içinde açılmış. Güvenlik için orada çalışmaz: sayfayı doğrudan kendi adresinden açın.",
@@ -84,15 +88,70 @@ const T = {
 		tr: "Bu tarayıcıda Web Serial yok. Bilgisayarda Chrome veya Edge kullanın (Firefox ve Safari desteklemez) ya da Windows programını kullanın.",
 		en: "This browser has no Web Serial. Use Chrome or Edge on a computer (Firefox and Safari do not support it), or the Windows program.",
 	},
+	env_old_serial: {
+		tr: "Bu Chrome/Edge'de Web Serial yok: tarayıcı çok eski, bir telefon tarayıcısı veya Web Serial bir kuralla kapatılmış. Bilgisayarda Chrome veya Edge'i güncelleyin ya da Windows programını kullanın.",
+		en: "This Chrome/Edge has no Web Serial: the browser is too old, a phone browser, or Web Serial is turned off by a policy. Update Chrome or Edge on a computer, or use the Windows program.",
+	},
+	env_old_browser: {
+		tr: "Bu tarayıcı çok eski: sayfanın kullandığı özellikler eksik. Chrome veya Edge'i güncelleyin ya da Windows programını kullanın.",
+		en: "This browser is too old: features the page uses are missing. Update Chrome or Edge, or use the Windows program.",
+	},
+	env_files_only: {
+		tr: "Telsize bağlanılamaz; yalnızca 5. adımda dosyaların imzası denetlenebilir.",
+		en: "The radio cannot be connected; only the files' signature can be checked in step 5.",
+	},
 	env_no_picker: { tr: "Bu tarayıcıda kaydetme penceresi yok; dosyalar İndirilenler klasörüne iner.", en: "This browser has no save dialog; files go to the Downloads folder." },
-	env_ed25519: { tr: "İmza denetimi: sayfanın kendi Ed25519 kodu{wc}.", en: "Signature check: the page's own Ed25519 code{wc}." },
-	env_ed25519_wc: { tr: " ve tarayıcının WebCrypto Ed25519'u (ikisi de onaylamalı)", en: " and the browser's WebCrypto Ed25519 (both must accept)" },
+	env_ed25519_both: {
+		tr: "İmza denetimi: sayfanın kendi Ed25519 kodu ve tarayıcının WebCrypto Ed25519'u (ikisi de onaylamalı).",
+		en: "Signature check: the page's own Ed25519 code and the browser's WebCrypto Ed25519 (both must accept).",
+	},
+	env_ed25519_own: {
+		tr: "İmza denetimi: sayfanın kendi Ed25519 kodu. Bu tarayıcıda WebCrypto Ed25519 yok (eski sürüm); sayfanın kendi denetimi yeterlidir.",
+		en: "Signature check: the page's own Ed25519 code. This browser has no WebCrypto Ed25519 (an older version); the page's own check is enough.",
+	},
 	monitor_loaded: { tr: "RAM monitörü yüklendi, SHA-256 doğru.", en: "RAM monitor loaded, SHA-256 correct." },
+	monitor_missing: {
+		tr: "RAM monitörü dosyası (assets/ram-monitor.bin) alınamadı ({detail}). Telsiz adımları çalışamaz; dosyaların imzası yine denetlenebilir. Sayfayı yenileyin; düzelmezse sayfanın bu kopyası eksiktir.",
+		en: "The RAM monitor file (assets/ram-monitor.bin) could not be fetched ({detail}). The radio steps cannot run; the files' signature can still be checked. Reload the page; if that does not help, this copy of the page is incomplete.",
+	},
+	monitor_bad: {
+		tr: "Telsiz adımları kapatıldı.",
+		en: "The radio steps are turned off.",
+	},
 	releases_loaded: { tr: "{n} imzalı sürüm listesi doğrulandı; sayfada {z} yazılım dosyası var.", en: "{n} signed release lists verified; {z} firmware files on the page." },
 	releases_missing: {
-		tr: "Sayfada sürüm listesi yok (releases/index.json). 5. adımda imzalı dosyaları elle seçin; telsizdeki sürüm de ancak böyle tanınır.",
-		en: "The page has no release list (releases/index.json). Pick the signed files by hand in step 5; only then can the installed version be recognised.",
+		tr: "Sayfada sürüm listesi yok (releases/index.json). Sayfa çalışır: 5. adımda imzalı dosyaları elle seçin; telsizdeki sürüm de ancak böyle tanınır.",
+		en: "The page has no release list (releases/index.json). The page still works: pick the signed files by hand in step 5; only then can the installed version be recognised.",
 	},
+	releases_broken: {
+		tr: "Sayfanın sürüm listesi (releases/index.json) bozuk ve kullanılmadı. Sayfa çalışır: 5. adımda imzalı dosyaları elle seçin.",
+		en: "The page's release list (releases/index.json) is damaged and was not used. The page still works: pick the signed files by hand in step 5.",
+	},
+	releases_unreachable: {
+		tr: "Sürüm listesi alınamadı ({detail}). Sayfa çalışır: 5. adımda imzalı dosyaları elle seçin veya sayfayı yenileyin.",
+		en: "The release list could not be fetched ({detail}). The page still works: pick the signed files by hand in step 5, or reload the page.",
+	},
+	releases_none_valid: {
+		tr: "Sayfadaki {k} sürüm listesinin hiçbiri imza denetiminden geçmedi; hiçbiri kullanılmadı. 5. adımda imzalı dosyaları elle seçin.",
+		en: "None of the {k} release lists on the page passed the signature check; none is used. Pick the signed files by hand in step 5.",
+	},
+	releases_empty: {
+		tr: "Sayfanın sürüm listesi boş. 5. adımda imzalı dosyaları elle seçin.",
+		en: "The page's release list is empty. Pick the signed files by hand in step 5.",
+	},
+	releases_some_skipped: {
+		tr: "{k} sürüm listesi imza denetiminden geçmedi ve kullanılmadı (ayrıntı günlükte).",
+		en: "{k} release lists did not pass the signature check and are not used (details in the log).",
+	},
+	releases_no_zips: {
+		tr: "Sayfada yazılım dosyası yok: 5. adımda .zip ve iki imza dosyasını elle seçin.",
+		en: "No firmware file on the page: pick the .zip and the two signature files by hand in step 5.",
+	},
+	level_ok: { tr: "Tamam: ", en: "OK: " },
+	level_warning: { tr: "Uyarı: ", en: "Warning: " },
+	level_danger: { tr: "Dikkat: ", en: "Caution: " },
+	level_error: { tr: "Hata: ", en: "Error: " },
+	progress_text: { tr: "%{pct}", en: "{pct}%" },
 
 	step1: { tr: "1. Kabloyu bağla", en: "1. Connect the cable" },
 	step1_help: {

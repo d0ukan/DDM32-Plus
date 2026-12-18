@@ -680,6 +680,7 @@ __pycache__/
 !/rust/tests/fixtures/radio/*.json
 !/rust/tests/fixtures/radio/*.json.gz
 !/.github/workflows/rust.yml
+!/.github/workflows/web-tests.yml
 /rust/target/
 # status strip signal bars filled only while something is heard (tools/plus_sigbar.py)
 !/tools/plus_sigbar.py

@@ -120,7 +120,7 @@ function undeclaredCalls(raw) {
 
 test("the page and the gate call only names they declare or import", async () => {
 	const js = await sources(JS);
-	for (const n of ["ui.js", "install-gate.js", "guard.js", "image.js", "manifest.js", "package.js", "releases.js", "bytes.js"]) {
+	for (const n of ["ui.js", "env.js", "install-gate.js", "guard.js", "image.js", "manifest.js", "package.js", "releases.js", "bytes.js"]) {
 		assert.deepEqual(undeclaredCalls(js[n]), [], `${n} calls an undeclared name`);
 	}
 	// the check itself finds a missed rename
@@ -244,4 +244,96 @@ test("the Windows program is named by the Rust programmer's own labels (ddm32-gu
 	for (const [k, v] of Object.entries(TEXTS)) for (const l of ["tr", "en"]) assert.ok(!retired.test(v[l]), `${k}.${l} names a C# program label`);
 	const docs = [path.join(WEB, "README.md"), path.join(WEB, "..", "docs", "web-updater-radio-test.md"), path.join(JS, "i18n.js")];
 	for (const f of docs) assert.ok(!retired.test(await readFile(f, "utf8")), `${path.basename(f)} names a C# program label`);
+});
+
+// ---- accessibility ---------------------------------------------------------------------------------------------------
+
+const attrs = (tag) => Object.fromEntries([...tag.matchAll(/([\w-]+)(?:="([^"]*)")?/g)].slice(1).map((m) => [m[1], m[2] ?? ""]));
+const tags = (html, name) => [...html.matchAll(new RegExp(`<${name}\\b[^>]*>`, "g"))].map((m) => attrs(m[0]));
+
+test("accessibility: every input and select has a label; statuses are live regions; progress bars are named", async () => {
+	const html = await readFile(path.join(WEB, "index.html"), "utf8");
+	const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
+	const labelled = new Set([...html.matchAll(/<label\b[^>]*\bfor="([^"]+)"/g)].map((m) => m[1]));
+	// an input wrapped in a <label> is labelled too
+	for (const m of html.matchAll(/<label\b[^>]*>\s*<input\b[^>]*\bid="([^"]+)"/g)) labelled.add(m[1]);
+	for (const el of [...tags(html, "input"), ...tags(html, "select")]) assert.ok(labelled.has(el.id), `#${el.id} has no label`);
+	for (const f of labelled) assert.ok(ids.has(f), `a label points at missing #${f}`);
+	const statuses = [...html.matchAll(/<div\b[^>]*class="status"[^>]*>/g)].map((m) => attrs(m[0]));
+	assert.equal(statuses.length, 10);
+	for (const s of statuses) assert.ok(s.role === "status" && s["aria-live"] === "polite", `#${s.id} is not a live region`);
+	for (const id of ["recovery", "hidden"]) assert.match(html, new RegExp(`id="${id}"[^>]*role="alert"|role="alert"[^>]*id="${id}"`), `#${id} is not an alert`);
+	const bars = tags(html, "progress");
+	assert.equal(bars.length, 3);
+	for (const p of bars) assert.ok(ids.has(p["aria-labelledby"]), `#${p.id} has no name`);
+	const ui = code(await readFile(path.join(JS, "ui.js"), "utf8"));
+	// progress goes through one helper that also sets the words for screen readers
+	assert.ok(!/\bpr\.(value|max)\s*=/.test(ui.replace(/function setProgress[\s\S]*?\n\}/, "")), "a progress bar set without setProgress");
+	assert.match(ui, /setAttribute\("aria-valuetext"/);
+	// the log can be scrolled by keyboard
+	assert.ok(tags(html, "pre").every((p) => p.tabindex === "0" && ids.has(p["aria-labelledby"])));
+});
+
+test("accessibility: buttons are real buttons, no positive tabindex, focus is visible", async () => {
+	const html = await readFile(path.join(WEB, "index.html"), "utf8");
+	for (const b of tags(html, "button")) assert.equal(b.type, "button", `#${b.id} is not type=button`);
+	assert.ok(!/tabindex="[1-9]/.test(html), "a positive tabindex changes the focus order");
+	assert.ok(!/onclick=|<div[^>]*role="button"/.test(html), "a clickable non-button");
+	// the steps come in order in the document, so the tab order follows them
+	const order = [...html.matchAll(/<section id="s(\d)"/g)].map((m) => Number(m[1]));
+	assert.deepEqual(order, [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+	const css = await readFile(path.join(WEB, "style.css"), "utf8");
+	assert.match(css, /:focus-visible\s*\{[^}]*outline:\s*3px solid/);
+	assert.ok(!/outline:\s*(none|0)\b/.test(css), "an outline is removed");
+});
+
+// WCAG relative luminance and contrast ratio
+const lum = (hex) => {
+	const h = hex.replace("#", "");
+	const c = (h.length === 3 ? [...h].map((x) => x + x).join("") : h).match(/../g).map((x) => parseInt(x, 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+	return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+};
+const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+
+test("accessibility: the red warning, the write button and every status colour have contrast 4.5:1 or more", async () => {
+	const css = await readFile(path.join(WEB, "style.css"), "utf8");
+	const rule = (sel) => {
+		const m = css.match(new RegExp(`(^|\\n)${sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\{([^}]*)\\}`));
+		assert.ok(m, `style.css has ${sel}`);
+		const get = (p) => m[2].match(new RegExp(`(?:^|;|\\s)${p}:\\s*(#[0-9a-fA-F]{6}|#[0-9a-fA-F]{3})\\b`))?.[1];
+		return { color: get("color"), background: get("background") };
+	};
+	const body = rule("body"), section = "#ffffff";
+	const pairs = [
+		[".warn", rule(".warn").color || body.color, rule(".warn").background],
+		[".banner", body.color, rule(".banner").background],
+		["button.danger", rule("button.danger").color, rule("button.danger").background],
+		["button.danger:disabled", rule("button.danger:disabled").color, rule("button.danger:disabled").background],
+		[".small", rule(".small").color, body.background],
+		["footer", rule("footer").color, body.background],
+		["header", rule("header").color, rule("header").background],
+		["pre#log", rule("pre#log").color, rule("pre#log").background],
+	];
+	for (const lvl of ["ok", "info", "warning", "danger, .status .error"]) pairs.push([`.status .${lvl}`, rule(`.status .${lvl}`).color, section]);
+	for (const [sel, fg, bg] of pairs) {
+		assert.ok(fg && bg, `${sel}: colours not found`);
+		assert.ok(contrast(fg, bg) >= 4.5, `${sel}: ${fg} on ${bg} is ${contrast(fg, bg).toFixed(2)}:1`);
+	}
+});
+
+test("accessibility: the page language follows TR/EN; status levels are words, not colour alone", async () => {
+	const ui = code(await readFile(path.join(JS, "ui.js"), "utf8"));
+	const render = ui.slice(ui.indexOf("function renderTexts()"));
+	assert.match(render, /document\.documentElement\.lang = getLang\(\)/);
+	assert.match(render, /document\.title = t\("title"\)/);
+	assert.match(render, /\$\("lang"\)\.lang = /);
+	assert.match(ui, /LEVEL_PREFIX\[s\.level\]/);
+	const html = await readFile(path.join(WEB, "index.html"), "utf8");
+	assert.match(html, /<html lang="tr">/);
+	// the static notice for a browser that cannot run the page is in both languages and is hidden at start
+	assert.match(html, /<div id="nostart"[\s\S]*?<p lang="tr">[\s\S]*?<p lang="en">/);
+	assert.match(ui.slice(ui.indexOf("async function start()")), /^[^]*?\$\("nostart"\)\.hidden = true;/);
+	// the port button and the file picker start disabled: only the start checks enable them
+	assert.match(html, /<button id="connect"[^>]*\bdisabled\b/);
+	assert.match(html, /<input type="file" id="files"[^>]*\bdisabled\b/);
 });

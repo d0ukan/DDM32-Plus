@@ -56,6 +56,15 @@ Daha fazlası: programlayıcı [`rust/README.md`](rust/README.md) (kaynak: [`rus
 [`win/README.md`](win/README.md) ve [`win/docs/kullanim.md`](win/docs/kullanim.md), eski Python programı
 [`pc/`](pc/) (yedekleri `%LOCALAPPDATA%\DDM32Plus` içinde; yeni program da bulur).
 
+## Web'den güncelleme (test aşamasında)
+
+[`web/`](web/) klasöründe, kurulu bir DDM32 Plus'ı tarayıcıdan güncelleyen bir sayfa var: yalnızca **zaten DDM32 Plus
+çalışan** bir telsizi, bilgisayarda **Chrome veya Edge** ile (Web Serial) günceller. Stoktan ilk kurulum, yedek ve
+veri paketleri yine Windows programındadır.
+
+Sayfa **henüz yayımlanmadı**; şu an gerçek bir telsizde deneniyor. O zamana kadar yukarıdaki Windows programını
+kullanın. Ayrıntılar: [`web/README.md`](web/README.md).
+
 ## Neler var?
 
 **Modlar**
