@@ -122,6 +122,10 @@ def main(ROOT, APP, OUT, flags, host):
         ('test_qso', ['-DCONFIG_QSO_LOG=1', '-DCONFIG_CALL_LOG=1', '-DCONFIG_P25_EXTRAS=1'], [APP / 'core/ui/qso_log.c']),
         ('test_battgraph', ['-DCONFIG_BATT_GRAPH=1'], [APP / 'core/ui/battgraph.c']),
         ('test_spectrum_export', ['-DCONFIG_SPECTRUM=1', '-DCONFIG_PC_LIVE=1'], [APP / 'core/radio/spectrum.c']),
+        # The ISO-8859-9 names on the radio's fonts as the radio is built (CONFIG_LANG_TR; both font sets)
+        ('test_trfont', ['-DCONFIG_LANG_TR=1', '-DCONFIG_AIRFIELDS=1', '-DCONFIG_MAP=1', '-DFONT_BOTH',
+                         '-I' + str(APP / 'core/ui')],
+         [APP / 'core/ui/fonts.c', APP / 'core/ui/airfield_data.c', APP / 'core/ui/turkey_district_data.c']),
     ]
     for name, defs, sources in units:
         run(['clang', *flags, *defs, tp / (name + '.c'), *sources, '-o', OUT / name], cwd=ROOT)
@@ -144,7 +148,7 @@ def main(ROOT, APP, OUT, flags, host):
     argv[argv.index('-o') + 1] = str(OUT / 'test_ui_misc')
     run([*argv, '-I' + str(host), '-I' + str(tp), '-DCONFIG_P25_CHANNELS=1', '-DCONFIG_AM_RX=1', '-DCONFIG_APRS=1',
          '-DCONFIG_VFO=1', '-DCONFIG_AIRFIELDS=1', '-DCONFIG_MARINE=1', '-DCONFIG_QSO_LOG=1', '-DCONFIG_BATT_GRAPH=1',
-         '-DCONFIG_LARGE_SCALE=1', '-DCONFIG_HOME_FREQ=1',
+         '-DCONFIG_LARGE_SCALE=1', '-DCONFIG_HOME_FREQ=1', '-DCONFIG_LANG_TR=1',
          *(str(APP / 'core/ui' / f) for f in ('airfield.c', 'airfield_data.c', 'ui_airfield.c', 'air_pack.c', 'ui_marine.c',
                                              'qso_log.c', 'ui_qso.c', 'battgraph.c', 'ui_battgraph.c')),
          str(APP / 'core/radio/marine.c'), str(APP / 'core/aprs/aprs_fmt.c'), '-lm'], cwd=host)

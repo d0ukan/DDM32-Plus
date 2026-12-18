@@ -120,7 +120,7 @@ def ui_tests(ROOT, APP, OUT, host, test='test_ui_rptprov', extra=()):
     argv[argv.index('-o') + 1] = str(OUT / test)
     run([*argv, '-I' + str(host), '-I' + str(tp), '-DCONFIG_P25_CHANNELS=1', '-DCONFIG_MAP=1', '-DCONFIG_NAV=1',
          '-DCONFIG_REPEATERS=1', '-DCONFIG_AUTO_RPT=1', '-DCONFIG_MAP_TRACK=1', '-DCONFIG_APRS_MSG=1',
-         '-DCONFIG_RPT_PROV=1', *extra,
+         '-DCONFIG_RPT_PROV=1', '-DCONFIG_LANG_TR=1', *extra,
          *(str(APP / 'core/ui' / f) for f in ('ui_map.c', 'map.c', 'turkey_map_data.c', 'turkey_district_data.c',
                                              'mapnav.c', 'ui_mapnav.c', 'nav.c', 'ui_goto.c', 'rpt.c', 'ui_rpt.c',
                                              'ui_aprsmsg.c')),
@@ -133,7 +133,7 @@ def main(ROOT, APP, OUT, flags, host):
     ui_tests(Path(ROOT), Path(APP), Path(OUT), Path(host))
     # * adds the picked repeater as a channel (CONFIG_CHAN_EXTRAS): the real codeplug and zone editor
     ui_tests(Path(ROOT), Path(APP), Path(OUT), Path(host), 'test_ui_rptadd',
-             ('-DCONFIG_CHAN_EXTRAS=1', '-DCONFIG_DMR_ANY=1', '-DCONFIG_LANG_TR=1'))
+             ('-DCONFIG_CHAN_EXTRAS=1', '-DCONFIG_DMR_ANY=1'))
 
 
 if __name__ == '__main__':

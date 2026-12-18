@@ -7,6 +7,12 @@ DDM32 Plus is a fork of Open25-DM32 Classic (r13) for the Baofeng DM-32UV. See t
 
 Host-tested only; not yet run on the radio (docs/plus-radio-test.md LR-1 ... LR-8).
 
+- **Turkish letters ğ ı ş in search and the small font.** The fold table (letters to plain ASCII) still mapped
+  ğ ı ş Ğ İ Ş to d y p D Y P, as for Icelandic: on the T9 search keys "g" did not find "ğ", and a font without
+  Turkish glyphs (5x8) would draw "Esenboda". They now fold to g i s G I S (Turkish builds only; Classic unchanged).
+  The README screenshot that showed "Esenboða / Akýncý" came from a simulator build without Turkish; the simulator
+  builds now match the radio, and the map, airfield and repeater screens refuse to compile without Turkish.
+
 - **Tools > Last calls replays several P25 calls, not only the newest** (owner's choice, 2026-12-06). The P25
   receiver still keeps the last 8 s of P25 voice (the same 4.4 KB), but now keeps writing it round the ring and
   remembers up to 8 calls in it. OK on any P25 row whose audio is still kept plays that call; OK again stops. Those

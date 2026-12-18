@@ -25,6 +25,9 @@
  * tone or colour code and slot) is reported with its channel number instead. */
 #include "config.h"
 #if CONFIG_REPEATERS
+#if CONFIG_RPT_PROV && !CONFIG_LANG_TR	/* the province names are ISO-8859-9 (turkey_map_data.c, the map pack) */
+#error "CONFIG_RPT_PROV needs CONFIG_LANG_TR: the names need the Turkish font slots (tools/turkish_ui.py)"
+#endif
 #include "board.h"
 #include "ui_nav.h"
 #include "ui_screens.h"

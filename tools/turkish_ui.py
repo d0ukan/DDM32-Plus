@@ -203,6 +203,36 @@ def font_transform(name, text):
             + turkish + "#else\n" + text + "#endif\n")
 
 
+# core/ui/fonts.c's fold table (0xA0..0xFF as plain ASCII: a font without the Latin-1 glyphs, ui_find.c's T9 keys)
+FOLD_DECL = "static const char fold[] = "
+FOLD_ROWS = (" !cLoY|S ca<--r-o+23'uP.,1o>///?", "AAAAAAACEEEEIIIIDNOOOOOxOUUUUYPs", "aaaaaaaceeeeiiiidnooooo/ouuuuypy")
+TURKISH_FOLD = {0xD0: "G", 0xDD: "I", 0xDE: "S", 0xF0: "g", 0xFD: "i", 0xFE: "s"}
+
+
+def fold_rows(turkish):
+    """The fold table's three rows; with `turkish` the six Latin-5 slots fold to their Turkish base letters (ğ -> g,
+    not the d of ð)"""
+    table = list("".join(FOLD_ROWS))
+    if turkish:
+        for code, ch in TURKISH_FOLD.items():
+            table[code - 0xA0] = ch
+    text = "".join(table)
+    return tuple(text[i:i + 32] for i in range(0, 96, 32))
+
+
+def fold_c(rows):
+    return (FOLD_DECL + '"%s"\n' % rows[0] + "".join('\t\t\t     "%s"\n' % r for r in rows[1:-1])
+            + '\t\t\t     "%s";\n' % rows[-1])
+
+
+def fold_transform():
+    """A (old, new) pair for core/ui/fonts.c: with CONFIG_LANG_TR the fold table folds the Turkish letters to theirs
+    (a font without Latin-1 glyphs draws Esenboga, not Esenboda; T9 search finds g under ğ); other builds keep it"""
+    old = fold_c(FOLD_ROWS)
+    return (old, "#if CONFIG_LANG_TR\t// DM32 Plus: the Turkish letters in the Latin-5 slots (tools/turkish_ui.py)\n"
+            + fold_c(fold_rows(True)) + "#else\n" + old + "#endif\n")
+
+
 def preview(name):
     font = Font(name, (UP / "core/ui/fonts" / (name + ".inc")).read_text(encoding="utf-8"))
     if not has_latin1(font):

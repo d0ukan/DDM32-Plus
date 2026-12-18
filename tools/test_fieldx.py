@@ -46,7 +46,7 @@ def main(ROOT, APP, OUT, flags, host):
     run([*argv, '-I' + str(host), '-I' + str(tp), '-DCONFIG_P25_CHANNELS=1', '-DCONFIG_MAP=1', '-DCONFIG_NAV=1',
          '-DCONFIG_REPEATERS=1', '-DCONFIG_APRS_MSG=1', '-DCONFIG_P25_SEARCH=1', '-DCONFIG_DMR_SEARCH=1',
          '-DCONFIG_DMR_ANY=1', '-DCONFIG_FIND_SAVE=1', '-DCONFIG_NAV_FOLLOW=1', '-DCONFIG_LOCATOR=1',
-         '-DCONFIG_SOS_KEY=1',
+         '-DCONFIG_SOS_KEY=1', '-DCONFIG_LANG_TR=1',
          *(str(ui / f) for f in ('ui_map.c', 'map.c', 'turkey_map_data.c', 'turkey_district_data.c', 'mapnav.c',
                                  'nav.c', 'ui_goto.c', 'rpt.c', 'ui_rpt.c', 'ui_aprsmsg.c', 'ui_p25search.c',
                                  'ui_dmrsearch.c', 'findsave.c', 'ui_findsave.c', 'follow.c', 'locator.c',

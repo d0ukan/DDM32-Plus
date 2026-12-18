@@ -29,6 +29,9 @@
  * drawn inside the map rectangle must join layer_key(). */
 #include "config.h"
 #if CONFIG_MAP
+#if !CONFIG_LANG_TR	/* province and district names are ISO-8859-9 (turkey_*_data.c, the map pack) */
+#error "CONFIG_MAP needs CONFIG_LANG_TR: the names need the Turkish font slots (tools/turkish_ui.py)"
+#endif
 #include <stdlib.h>
 #include <string.h>
 #include "ui_nav.h"

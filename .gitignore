@@ -416,6 +416,7 @@ __pycache__/
 !/tests/plus/test_qso.c
 !/tests/plus/test_battgraph.c
 !/tests/plus/test_spectrum_export.c
+!/tests/plus/test_trfont.c
 !/tests/plus/test_ui_misc.c
 !/tests/plus/ui_sim_misc.c
 !/tests/plus/ui_sim_misc.h

@@ -1016,7 +1016,7 @@ def main():
     argv[argv.index('sim/ui_sim.c')]=str(ROOT/'tests/plus/ui_sim_mapnav.c')
     argv[argv.index('-o')+1]=str(OUT/'test_ui_mapnav')
     run([*argv,'-I'+str(host),'-I'+str(ROOT/'tests/plus'),'-DCONFIG_P25_CHANNELS=1','-DCONFIG_MAP=1','-DCONFIG_NAV=1',
-         '-DCONFIG_REPEATERS=1','-DCONFIG_AUTO_RPT=1','-DCONFIG_MAP_TRACK=1','-DCONFIG_APRS_MSG=1',
+         '-DCONFIG_REPEATERS=1','-DCONFIG_AUTO_RPT=1','-DCONFIG_MAP_TRACK=1','-DCONFIG_APRS_MSG=1','-DCONFIG_LANG_TR=1',
          *(str(APP/'core/ui'/f) for f in ('ui_map.c','map.c','turkey_map_data.c','turkey_district_data.c','mapnav.c',
                                          'ui_mapnav.c','nav.c','ui_goto.c','rpt.c','ui_rpt.c','ui_aprsmsg.c')),
          *(str(APP/'core/aprs'/f) for f in ('aprs_plus.c','aprs_fmt.c','ax25.c')),'-lm'],cwd=host)

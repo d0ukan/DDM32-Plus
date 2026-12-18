@@ -20,6 +20,9 @@
  * pass when the screen opens); a row's count is one pass when it is drawn. */
 #include "config.h"
 #if CONFIG_AIRFIELDS
+#if !CONFIG_LANG_TR	/* the names are ISO-8859-9 (airfield_data.c, the map pack): without the Turkish font slots */
+#error "CONFIG_AIRFIELDS needs CONFIG_LANG_TR: the names need the Turkish font slots (tools/turkish_ui.py)"
+#endif
 #include "board.h"
 #include "ui_nav.h"
 #include "ui_screens.h"

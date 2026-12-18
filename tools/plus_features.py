@@ -2363,6 +2363,7 @@ def prepare_turkish(transform, install):
         pair = turkish_ui.font_transform(name, source.read_text(encoding='utf-8'))
         if pair is not None:
             transform('core/ui/fonts/%s.inc' % name, [pair])
+    transform('core/ui/fonts.c', [turkish_ui.fold_transform()])
     latin5 = ', '.join('"\\u%04x": 0x%02X' % (ord(ch), b) for ch, b in turkish_ui.TURKISH_BYTES.items())
     transform('tools/i18n.py', [
         ('TEXT_TO_BYTE = {t: b for b, t in MACROS.values()}\n',
