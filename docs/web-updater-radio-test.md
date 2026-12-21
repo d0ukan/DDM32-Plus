@@ -215,9 +215,9 @@ Not edin: kablo çekildiğinde günlükteki son satırlar; telsizin onarımdan �
 
 | Adım | Tarih | Sürümler | Sonuç | Not |
 |---|---|---|---|---|
-| W1 | | | | |
-| W2 | | | | |
-| W3 | | | | |
+| W1 | 2026-12-21 | 1.2.2 kurulu | GEÇTİ | CH340 COM14, Chrome, yerel sunucu. Yükleyici kipine girildi; iki okuma aynı (SHA-256 fdecd11f…af1d); 4096 veri çipi CRC okundu; Denetle: Classic yerleşimi, codec etiketi 47, imzalı DDM32 Plus 1.2.2. |
+| W2 | 2026-12-21 | 1.2.2 → 1.2.2 | GEÇTİ | "Değişen bölüm yok"; son denetim tamam (program = hedef, codec ve veri çipi CRC'leri değişmedi); yeniden başlatma, telsiz açıldı, Hakkında 1.2.2. |
+| W3 | 2026-12-21 | 1.2.2 → 1.2.3 | GEÇTİ | Sahip: "telsize yazdı ve oldu"; Hakkında 1.2.3. Plan ekranı ve günlük kaydedilmedi, bu adımın günlüğü yok. |
 | W3b | | | | |
-| W4a | | | | |
-| W4b | | | | |
+| W4a | | | yapılmadı | |
+| W4b | | | yapılmadı | |
