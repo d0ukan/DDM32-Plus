@@ -1,0 +1,25 @@
+{
+  "format": "ddm32-manifest/1",
+  "repo": "d0ukan/DDM32-Plus",
+  "release": "v1.0.0-beta.3",
+  "created_utc": "2026-11-20T17:30:41Z",
+  "firmware": [
+    {
+      "version": "1.0.0-beta.3",
+      "channel": "beta",
+      "file": "ddm32-plus-1.0.0-beta.3.zip",
+      "url": "https://github.com/d0ukan/DDM32-Plus/releases/download/v1.0.0-beta.3/ddm32-plus-1.0.0-beta.3.zip",
+      "sha256": "edc9ab1f22649ee7b2dfe917452d6a7e4002caaab18eb4723caf5fceb960b54d",
+      "size": 562959,
+      "application_sha256": "f152521dc6f2732a1a60386ff8f0dd0b1d0c66d4c8c3cce70c899175f2f7f9c2",
+      "application_size": 810224,
+      "settings_format": 1,
+      "codeplug_format": 1,
+      "min_compatible_version": "1.0.0-beta.1",
+      "notes": {
+        "tr": "DOTA Transfer (telsizden telsize FM/DMR kanal aktarımı) ve ana ekranda frekans. İki telsizle DOTA denemesi sürüyor.",
+        "en": "DOTA Transfer (radio-to-radio channel transfer over FM/DMR) and the frequency on Home. Two-radio DOTA tests ongoing."
+      }
+    }
+  ]
+}

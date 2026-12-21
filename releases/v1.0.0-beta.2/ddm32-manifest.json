@@ -1,0 +1,36 @@
+{
+  "format": "ddm32-manifest/1",
+  "repo": "d0ukan/DDM32-Plus",
+  "release": "v1.0.0-beta.2",
+  "created_utc": "2026-11-20T16:32:55Z",
+  "firmware": [
+    {
+      "version": "1.0.0-beta.2",
+      "channel": "beta",
+      "file": "ddm32-plus-1.0.0-beta.2.zip",
+      "url": "https://github.com/d0ukan/DDM32-Plus/releases/download/v1.0.0-beta.2/ddm32-plus-1.0.0-beta.2.zip",
+      "sha256": "f8b99f2c89fd4ac22e6f93d495d182aabb49e72ca43f2ea31b04e2687efb6c4e",
+      "size": 544133,
+      "application_sha256": "7466b726b3e1f4fff91113dc7c62657c54906c0abf817dae092a62ba265ab3c7",
+      "application_size": 785260,
+      "settings_format": 1,
+      "codeplug_format": 1,
+      "min_compatible_version": "1.0.0-beta.1",
+      "notes": {
+        "tr": "DDM32 Plus adıyla ilk sürüm: yeni açılış ekranı, Marine/harita/Large text düzeltmeleri, açılış koyu temada. Yazarın telsizinde denendi.",
+        "en": "First release as DDM32 Plus: new boot screen, Marine/map/Large text fixes, boot screen in the saved theme. Checked on the author's radio."
+      }
+    }
+  ],
+  "app": {
+    "version": "1.0.0-beta.2",
+    "file": "DDM32Plus-1.0.0-beta.2.zip",
+    "url": "https://github.com/d0ukan/DDM32-Plus/releases/download/v1.0.0-beta.2/DDM32Plus-1.0.0-beta.2.zip",
+    "sha256": "2b62f021c69c4e10157e714d27516c71c2f2017ba162cf401c798139aed7f948",
+    "size": 37567825,
+    "notes": {
+      "tr": "Yeni ad (DDM32 Plus). Beta.1 programı kendini güncelleyemez: bu zip'i bir kez elle indirin.",
+      "en": "New name (DDM32 Plus). The beta.1 program cannot update itself to this: download this zip once by hand."
+    }
+  }
+}

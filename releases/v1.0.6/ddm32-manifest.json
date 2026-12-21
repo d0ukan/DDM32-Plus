@@ -1,0 +1,38 @@
+{
+  "format": "ddm32-manifest/1",
+  "repo": "d0ukan/DDM32-Plus",
+  "release": "v1.0.6",
+  "created_utc": "2026-11-25T23:03:18Z",
+  "firmware": [
+    {
+      "version": "1.0.6",
+      "channel": "stable",
+      "file": "ddm32-plus-1.0.6.zip",
+      "url": "https://github.com/d0ukan/DDM32-Plus/releases/download/v1.0.6/ddm32-plus-1.0.6.zip",
+      "sha256": "d68ee53892073535c484a79f78d2d53b31a9ebd3694dcd923910d725233016d0",
+      "size": 623070,
+      "application_sha256": "56a876ec085735ee219c0897593c5f5b8083864ddcd56ac5f19afdf8220f0f1e",
+      "application_size": 896068,
+      "settings_format": 1,
+      "codeplug_format": 1,
+      "min_compatible_version": "1.0.0-beta.1",
+      "notes": {
+        "tr": "Firmware 1.0.6 (yalnızca bilgisayarda denendi, telsizde çalıştırılmadı): P25, DMR ve Tüm dijital arama listeleri 8 yerine 16 kayıt tutar ve seçili kayıtla birlikte kayar. Çapraz bant FM -> DMR kazandı (FM ancak DMR tarafında TX TG varsa dinlenir; yoksa bir uyarı çıkar ve eşleşme DMR -> FM olarak kalır) ve FM tarafında RX / TX ton satırları (CTCSS / DCS). FM -> DMR sesi telsizde hiç denenmedi.",
+        "en": "Firmware 1.0.6 (host-tested only, not run on the radio): the P25, DMR and All digital search lists keep 16 finds instead of 8 and scroll with the picked find. Cross-band gains FM -> DMR (FM is heard only when the DMR side has a TX TG; otherwise a toast says so and the pair stays DMR -> FM) and RX / TX tone rows (CTCSS / DCS) on an FM side. FM -> DMR audio has never run on the radio."
+      }
+    }
+  ],
+  "app_rs": {
+    "windows-x86_64": {
+      "version": "3.1.0",
+      "file": "DDM32Plus-3.1.0-windows-x86_64.zip",
+      "url": "https://github.com/d0ukan/DDM32-Plus/releases/download/v1.0.6/DDM32Plus-3.1.0-windows-x86_64.zip",
+      "sha256": "8820392540d21db6f68e4c06113d1bba5e77e65df14ce1f5086cf57fef98c603",
+      "size": 13006784,
+      "notes": {
+        "tr": "Tek program: açılışta güncelleme sorusu (program ve firmware), kablo seçimi, \"Program · Telsiz firmware\" satırı, sürümler sayfası, geri yükleme kısayolları, veri paketleri ve ülke listesi, kanal süzme ve sıralama, pencere boyutunu hatırlama, uygulama içi yardım, sorumluluk reddi ve kapatma koruması. Telsizde henüz denenmedi (bilgisayarda test edildi).",
+        "en": "The one programmer: an update question on start (program and firmware), a cable picker, a \"Program · Radio firmware\" line, a Versions page, restore shortcuts, data packs with a country list, channel filters and sorting, remembered window size, in-app help, the disclaimer and a close guard. Not yet tried on the radio (tested on the PC)."
+      }
+    }
+  }
+}

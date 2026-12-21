@@ -1,0 +1,49 @@
+{
+  "format": "ddm32-manifest/1",
+  "repo": "d0ukan/DDM32-Plus",
+  "release": "v1.0.0-beta.8",
+  "created_utc": "2026-11-22T19:10:08Z",
+  "firmware": [
+    {
+      "version": "1.0.0-beta.8",
+      "channel": "beta",
+      "file": "ddm32-plus-1.0.0-beta.8.zip",
+      "url": "https://github.com/d0ukan/DDM32-Plus/releases/download/v1.0.0-beta.8/ddm32-plus-1.0.0-beta.8.zip",
+      "sha256": "6b12a292afb7648a46531e2aebc497ab1dd11f6293e4ce0ed6944c268285d763",
+      "size": 606362,
+      "application_sha256": "c64cb49208f711c89189c0a3c78fb42772f88393834235df0cade2166485e85b",
+      "application_size": 872980,
+      "settings_format": 1,
+      "codeplug_format": 1,
+      "min_compatible_version": "1.0.0-beta.1",
+      "notes": {
+        "tr": "DMR arama düzeltmesi (renk kodu taraması; telsizde doğrulanacak), çoklu izlemede duyulan TG, Röleler: * ile kanal ekle, bant kuralı yalnız DOTA, RadioFoundry düzeltmeleri (çağrı sonrası cevap, FM squelch, P25 sağırlaşma bekçisi, tek gönderme kontrolü); beta.7: Tüm dijital arama (P25 > DMR > YSF > NXDN), PC programında arama kaydı (tek satır ve sayaç, CSV), SSTV test görseli, Araçlar > ISS ve otomatik takip, çoklu izleme gönderme düzeltmeleri, acil durum arama/trunk/uydu takibi sırasında da çalışır, ana ekranda NAC/TG/CC, izleme adı (Üçlü, Dörtlü...), 27. kanal düzeltmesi, NAC iki biçimde, havalimanında hepsini izle AM, Hakkında gerçek sürüm.",
+        "en": "DMR search fix (colour code scan; to be confirmed on the radio), heard TG in multi-watch, Repeaters: * adds a channel, band plan only for DOTA, RadioFoundry fixes (reply after a call, FM squelch, P25 deaf watchdog, one keying gate); beta.7: All digital search (P25 > DMR > YSF > NXDN), search log in the PC programmer (one line with a counter, CSV), SSTV test picture, Tools > ISS and auto track, multi-watch transmit fixes, the emergency also works during searches, trunk following and satellite tracks, NAC/TG/CC on Home, watch named by count (Triple, Quad...), channel 27 fix, NAC in both forms, airfield watch-all in AM, the real version in About."
+      }
+    }
+  ],
+  "app_net": {
+    "version": "2.0.0-beta.4",
+    "file": "DDM32Plus-win-2.0.0-beta.4.zip",
+    "url": "https://github.com/d0ukan/DDM32-Plus/releases/download/v1.0.0-beta.8/DDM32Plus-win-2.0.0-beta.4.zip",
+    "sha256": "5863e34d66f0b7325c381bc30de16af157c0d014000527a190e90cc728757e48",
+    "size": 58359940,
+    "notes": {
+      "tr": "Üstte menü çubuğu; arama kaydı sayfası: doğru çağrı sayacı, oturum başına CSV (Türkçe Excel uyumlu), bütün gece kayıt (uyku engeli, yeniden bağlanma), Kayıtları temizle; NAC iki biçimde, başlıkta TA2DOU.",
+      "en": "Menu bar at the top; search log page: exact call counts, one CSV per session (Excel friendly), all-night logging (keeps Windows awake, reconnects), Clear the log; NAC in both forms, TA2DOU in the title."
+    }
+  },
+  "app_rs": {
+    "windows-x86_64": {
+      "version": "3.0.0-alpha.3",
+      "file": "DDM32Plus-3.0.0-alpha.3-windows-x86_64.zip",
+      "url": "https://github.com/d0ukan/DDM32-Plus/releases/download/v1.0.0-beta.8/DDM32Plus-3.0.0-alpha.3-windows-x86_64.zip",
+      "sha256": "654d88c74776363be4b3148baee0d6121e34a96f3efcc23e7eee720a285ac56f",
+      "size": 11113967,
+      "notes": {
+        "tr": "Üstte menü çubuğu, arama kaydı sayfası (doğru sayaç, CSV, yeniden bağlanma), dolan ilerleme çubuğu, sade görünüm; alfa.",
+        "en": "Menu bar at the top, search log page (exact counts, CSV, reconnect), a filling progress bar, plain look; alpha."
+      }
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "format": "ddm32-manifest/1",
+  "repo": "d0ukan/DDM32-Plus",
+  "release": "v1.0.4",
+  "created_utc": "2026-11-25T04:08:44Z",
+  "firmware": [
+    {
+      "version": "1.0.4",
+      "channel": "stable",
+      "file": "ddm32-plus-1.0.4.zip",
+      "url": "https://github.com/d0ukan/DDM32-Plus/releases/download/v1.0.4/ddm32-plus-1.0.4.zip",
+      "sha256": "11c6cd47a84de5653714236ff65e40c27a5431b9a92d093b09a7014fc6d8f083",
+      "size": 625340,
+      "application_sha256": "fe1dff75911800b012ab1696786701a9b92f94de966eeb09330ff725d7465419",
+      "application_size": 899156,
+      "settings_format": 1,
+      "codeplug_format": 1,
+      "min_compatible_version": "1.0.0-beta.1",
+      "notes": {
+        "tr": "Firmware 1.0.4 (test sürümü, yalnızca bilgisayarda denendi, telsizde çalıştırılmadı): tuş basılı tutma: Ayarlar > Tuşlar'ın son on satırı, Ana ekranda basılı tutulan 0-9 rakamının neyi açacağını belirler (varsayılan 4 = ISS; ipucu satırındaki \"+\" daha fazla rakamın atandığını gösterir; tarama sırasında basılı 0 hâlâ hızlı/klasik anahtarıdır; SOS tuşu ve Pil yalnızca bir uyarı gösterir). 1.0.3'e dönmek yalnızca basılı tutma tuşlarını unutturur. Ana ekran P25 NAC'ı \"$hex/dec\" gösterir (NAC-Any kanallarında BER artık genelde sığmaz); özel çağrılar \"P:\" ile gösterilir. Tarama, P25 kanalının sahte güç değerini daha hızlı öğrenir ve aynı bölge için saklar.",
+        "en": "Firmware 1.0.4 (test build, host-tested only, not run on the radio): hold keys: the last ten rows of Settings > Keys set what each held digit 0-9 opens on Home (default 4 = ISS; \"+\" in the hint row means more digits are set; a held 0 while scanning is still the fast/classic switch; the SOS key and Battery give only a toast). Going back to 1.0.3 forgets only the hold keys. Home shows the P25 NAC as \"$hex/dec\" (BER usually no longer fits on NAC-Any channels); private calls are shown as \"P:\". The scan learns a P25 channel's false strength faster and keeps it for the same zone."
+      }
+    }
+  ],
+  "app_rs": {
+    "windows-x86_64": {
+      "version": "3.1.0",
+      "file": "DDM32Plus-3.1.0-windows-x86_64.zip",
+      "url": "https://github.com/d0ukan/DDM32-Plus/releases/download/v1.0.4/DDM32Plus-3.1.0-windows-x86_64.zip",
+      "sha256": "8820392540d21db6f68e4c06113d1bba5e77e65df14ce1f5086cf57fef98c603",
+      "size": 13006784,
+      "notes": {
+        "tr": "Tek program: açılışta güncelleme sorusu (program ve firmware), kablo seçimi, \"Program · Telsiz firmware\" satırı, sürümler sayfası, geri yükleme kısayolları, veri paketleri ve ülke listesi, kanal süzme ve sıralama, pencere boyutunu hatırlama, uygulama içi yardım, sorumluluk reddi ve kapatma koruması. Telsizde henüz denenmedi (bilgisayarda test edildi).",
+        "en": "The one programmer: an update question on start (program and firmware), a cable picker, a \"Program · Radio firmware\" line, a Versions page, restore shortcuts, data packs with a country list, channel filters and sorting, remembered window size, in-app help, the disclaimer and a close guard. Not yet tried on the radio (tested on the PC)."
+      }
+    }
+  }
+}

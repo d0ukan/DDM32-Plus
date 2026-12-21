@@ -1,0 +1,38 @@
+{
+  "format": "ddm32-manifest/1",
+  "repo": "d0ukan/DDM32-Plus",
+  "release": "v1.0.5",
+  "created_utc": "2026-11-25T18:59:25Z",
+  "firmware": [
+    {
+      "version": "1.0.5",
+      "channel": "stable",
+      "file": "ddm32-plus-1.0.5.zip",
+      "url": "https://github.com/d0ukan/DDM32-Plus/releases/download/v1.0.5/ddm32-plus-1.0.5.zip",
+      "sha256": "718eb2815cfbd47bbe7a0efcf9b7706a33ed48cb47999925efd0b9a45ce8a2cb",
+      "size": 621369,
+      "application_sha256": "c6ddc22dcd632b3bbad18a98dc448bf775a8fbd6773928bf09bb29066d92c99a",
+      "application_size": 893900,
+      "settings_format": 1,
+      "codeplug_format": 1,
+      "min_compatible_version": "1.0.0-beta.1",
+      "notes": {
+        "tr": "Firmware 1.0.5 (yalnızca bilgisayarda denendi, telsizde çalıştırılmadı): yalnızca çıkarma, program flash'ında yer açmak için. Araçlar > Saat (kronometre, geri sayım, alarm, UTC farkı) ve Araçlar > Pil grafiği çıkarıldı; Araçlar > Pil düz pil sayfasını açar. Saat'e atanmış basılı tutma tuşu artık bir şey yapmaz ve Ayarlar > Tuşlar satırı \"Yok\" gösterir; diğer basılı tuşlar ve tüm ayarlar korunur.",
+        "en": "Firmware 1.0.5 (host-tested only, not run on the radio): only removals, to free program flash. Tools > Clock (stopwatch, countdown, alarm, UTC offset) and the Tools > Battery graph are left out; Tools > Battery opens the plain battery page. A hold key set to Clock now does nothing and its Settings > Keys row reads \"None\"; the other hold keys and all settings are kept."
+      }
+    }
+  ],
+  "app_rs": {
+    "windows-x86_64": {
+      "version": "3.1.0",
+      "file": "DDM32Plus-3.1.0-windows-x86_64.zip",
+      "url": "https://github.com/d0ukan/DDM32-Plus/releases/download/v1.0.5/DDM32Plus-3.1.0-windows-x86_64.zip",
+      "sha256": "8820392540d21db6f68e4c06113d1bba5e77e65df14ce1f5086cf57fef98c603",
+      "size": 13006784,
+      "notes": {
+        "tr": "Tek program: açılışta güncelleme sorusu (program ve firmware), kablo seçimi, \"Program · Telsiz firmware\" satırı, sürümler sayfası, geri yükleme kısayolları, veri paketleri ve ülke listesi, kanal süzme ve sıralama, pencere boyutunu hatırlama, uygulama içi yardım, sorumluluk reddi ve kapatma koruması. Telsizde henüz denenmedi (bilgisayarda test edildi).",
+        "en": "The one programmer: an update question on start (program and firmware), a cable picker, a \"Program · Radio firmware\" line, a Versions page, restore shortcuts, data packs with a country list, channel filters and sorting, remembered window size, in-app help, the disclaimer and a close guard. Not yet tried on the radio (tested on the PC)."
+      }
+    }
+  }
+}

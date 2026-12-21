@@ -1,0 +1,52 @@
+{
+  "format": "ddm32-manifest/1",
+  "repo": "d0ukan/DDM32-Plus",
+  "release": "v1.2.3",
+  "created_utc": "2026-11-30T22:13:20Z",
+  "firmware": [
+    {
+      "version": "1.2.3",
+      "channel": "stable",
+      "file": "ddm32-plus-1.2.3.zip",
+      "url": "https://github.com/d0ukan/DDM32-Plus/releases/download/v1.2.3/ddm32-plus-1.2.3.zip",
+      "sha256": "d9f846818f44f5a59568756d663076fdfe3aa62227406b0d94e627eb85cfad7d",
+      "size": 598709,
+      "application_sha256": "c5823fb38ddbc632010cfb702ad3da26751fb78633c5c8f831e25e1d5ed36ead",
+      "application_size": 862832,
+      "settings_format": 1,
+      "codeplug_format": 1,
+      "min_compatible_version": "1.0.0-beta.1",
+      "notes": {
+        "tr": "Firmware 1.2.3 (yalnızca bilgisayarda denendi, telsizde çalıştırılmadı): P25 artık telsizin tüm gönderme aralığında (136-174 / 400-480 MHz) gönderir, FM ve DMR gibi; eski 144-148 / 420-450 MHz sınırı kalktı. Diğer kontroller (RX only, TX engeli, pil, meşgul kilidi, geçerli NAC / TG / ID) aynen duruyor. Yalnızca lisansınızın izin verdiği yerde gönderin. Programlayıcı 3.2.0 1.2.3 harita paketini yazar.",
+        "en": "Firmware 1.2.3 (host-tested only, not run on the radio): P25 now transmits on the radio's whole TX range (136-174 / 400-480 MHz), as FM and DMR do; the old 144-148 / 420-450 MHz limit is gone. Every other check (RX only, TX inhibit, battery, busy lockout, a valid NAC / TG / ID) stays. Transmit only where your licence allows. Programmer 3.2.0 writes the 1.2.3 map pack."
+      },
+      "ref_pack": {
+        "schema": 1,
+        "version": "1.2.3",
+        "file": "ddm32-ref-1.2.3.dpk",
+        "url": "https://github.com/d0ukan/DDM32-Plus/releases/download/v1.2.3/ddm32-ref-1.2.3.dpk",
+        "sha256": "563934a187874617870dc709489aff24c7d9e8ca210a30941d2ea4f0fa8fb816",
+        "size": 50724,
+        "pack_type": 3,
+        "pack_format": 1,
+        "dir_version": 1,
+        "coord_crc": "0x056b6a10",
+        "date": "20261119",
+        "min_firmware": "1.2.3"
+      }
+    }
+  ],
+  "app_rs": {
+    "windows-x86_64": {
+      "version": "3.2.0",
+      "file": "DDM32Plus-3.2.0-windows-x86_64.zip",
+      "url": "https://github.com/d0ukan/DDM32-Plus/releases/download/v1.2.3/DDM32Plus-3.2.0-windows-x86_64.zip",
+      "sha256": "55dfd1274136a39388c6f1a7ed54c72c32fe719775fe19ea7a969417ef0da1a3",
+      "size": 13340643,
+      "notes": {
+        "tr": "Programlayıcı 3.2.0: firmware 1.1'in harita paketini yazar (kurulu DDM32 Plus'ta önce paket, stok yazılımdan önce firmware), paketi firmware gibi denetler, kendi oluşturduğunuz harita paketini sormadan değiştirmez ve 192 KB'tan büyük RadioID paketlerini reddeder.",
+        "en": "Programmer 3.2.0: writes the map pack of firmware 1.1 (pack first over an installed DDM32 Plus, firmware first from stock), checks it like the firmware, never replaces a map pack you built yourself without asking, and refuses RadioID packs over 192 KB."
+      }
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "format": "ddm32-manifest/1",
+  "repo": "d0ukan/DDM32-Plus",
+  "release": "v1.2.3-app3.2.1",
+  "created_utc": "2026-12-17T16:48:05Z",
+  "firmware": [
+    {
+      "version": "1.2.3",
+      "channel": "stable",
+      "file": "ddm32-plus-1.2.3.zip",
+      "url": "https://github.com/d0ukan/DDM32-Plus/releases/download/v1.2.3-app3.2.1/ddm32-plus-1.2.3.zip",
+      "sha256": "d9f846818f44f5a59568756d663076fdfe3aa62227406b0d94e627eb85cfad7d",
+      "size": 598709,
+      "application_sha256": "c5823fb38ddbc632010cfb702ad3da26751fb78633c5c8f831e25e1d5ed36ead",
+      "application_size": 862832,
+      "settings_format": 1,
+      "codeplug_format": 1,
+      "min_compatible_version": "1.0.0-beta.1",
+      "notes": {
+        "tr": "Firmware 1.2.3, değişmedi (v1.2.3 sürümüyle aynı imaj). Bu sürüm yalnızca programlayıcı 3.2.1'i getirir.",
+        "en": "Firmware 1.2.3, unchanged (the same image as release v1.2.3). This release only brings programmer 3.2.1."
+      },
+      "ref_pack": {
+        "schema": 1,
+        "version": "1.2.3",
+        "file": "ddm32-ref-1.2.3.dpk",
+        "url": "https://github.com/d0ukan/DDM32-Plus/releases/download/v1.2.3-app3.2.1/ddm32-ref-1.2.3.dpk",
+        "sha256": "563934a187874617870dc709489aff24c7d9e8ca210a30941d2ea4f0fa8fb816",
+        "size": 50724,
+        "pack_type": 3,
+        "pack_format": 1,
+        "dir_version": 1,
+        "coord_crc": "0x056b6a10",
+        "date": "20261119",
+        "min_firmware": "1.2.3"
+      }
+    }
+  ],
+  "app_rs": {
+    "windows-x86_64": {
+      "version": "3.2.1",
+      "file": "DDM32Plus-3.2.1-windows-x86_64.zip",
+      "url": "https://github.com/d0ukan/DDM32-Plus/releases/download/v1.2.3-app3.2.1/DDM32Plus-3.2.1-windows-x86_64.zip",
+      "sha256": "d16006d257fb6a42ca310b986eb8c207739ee0bec1a30514cd2ffefb2eec4e85",
+      "size": 13364357,
+      "notes": {
+        "tr": "Programlayıcı 3.2.1: pencere ekran kartının OpenGL'i ile açılamazsa (eski ya da eksik ekran kartı sürücüsü, sanal makine, bazı uzak masaüstleri) program artık kendini yazılım çiziciyle yeniden başlatır ve onu kullanmaya devam eder (geri dönmek için veri klasöründeki logs\\software-renderer dosyasını silin). Pencere yine açılamazsa ya da program çökerse, sessizce kapanmak yerine hatayı ve günlük dosyasını (logs\\startup.log veya logs\\crash.log) gösteren bir Windows hata kutusu çıkar. 3.2.0'ın hemen kapandığı bilgisayarda denenmedi; yalnızca bizim bilgisayarımızda ve sahte testlerle denendi.",
+        "en": "Programmer 3.2.1: if the window cannot open with the graphics card's OpenGL (an old or missing graphics driver, a virtual machine, some remote desktops), the program now restarts itself with the software renderer and keeps using it (delete logs\\software-renderer in the data folder to go back). If the window still cannot open, or the program crashes, a Windows error box shows the error and the log file (logs\\startup.log or logs\\crash.log) instead of closing without a word. Not tested on the PC where 3.2.0 closed at once; tested on our PC and with fakes only."
+      }
+    }
+  }
+}

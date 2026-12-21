@@ -1,0 +1,49 @@
+{
+  "format": "ddm32-manifest/1",
+  "repo": "d0ukan/DDM32-Plus",
+  "release": "v1.0.0-beta.9",
+  "created_utc": "2026-11-23T00:48:45Z",
+  "firmware": [
+    {
+      "version": "1.0.0-beta.9",
+      "channel": "beta",
+      "file": "ddm32-plus-1.0.0-beta.9.zip",
+      "url": "https://github.com/d0ukan/DDM32-Plus/releases/download/v1.0.0-beta.9/ddm32-plus-1.0.0-beta.9.zip",
+      "sha256": "bd7d7ad43b3274f455e2739dfdaf03a1882531f7374ca4611a028450ad765674",
+      "size": 611408,
+      "application_sha256": "21e51a0ad8f9a4114a23ea2ae6a0ed6a3ed49662c1363aedc844a66954565771",
+      "application_size": 880300,
+      "settings_format": 1,
+      "codeplug_format": 1,
+      "min_compatible_version": "1.0.0-beta.1",
+      "notes": {
+        "tr": "Hızlı arama (DMR, P25, Tümü dijital; arama ekranında 0 basılı: hızlı / klasik), gökyüzü haritası (Araçlar > ISS ve Uydular, 2 tuşu), GPS yokken elle girilen konumla uydu hesabı; beta.8 DMR arama düzeltmesi telsizde doğrulandı.",
+        "en": "Faster searches (DMR, P25, All digital; hold 0 on a search screen: fast / classic), satellite sky plot (Tools > ISS and Satellites, key 2), satellite predictions from the typed position until the first GPS fix; the beta.8 DMR search fix is confirmed on the radio."
+      }
+    }
+  ],
+  "app_net": {
+    "version": "2.0.0-beta.5",
+    "file": "DDM32Plus-win-2.0.0-beta.5.zip",
+    "url": "https://github.com/d0ukan/DDM32-Plus/releases/download/v1.0.0-beta.9/DDM32Plus-win-2.0.0-beta.5.zip",
+    "sha256": "9d0150f9f7ee04489c4789b44982c8c76e3dff93bfc48f588ac840c9eecd04bd",
+    "size": 58365114,
+    "notes": {
+      "tr": "Arama kaydında istatistik satırı (tur süresi, yoklamalar, ilk bulma), CSV sonunda istatistik.",
+      "en": "Search log stats line (pass time, probes, first find), stats row in the CSV."
+    }
+  },
+  "app_rs": {
+    "windows-x86_64": {
+      "version": "3.0.0-alpha.4",
+      "file": "DDM32Plus-3.0.0-alpha.4-windows-x86_64.zip",
+      "url": "https://github.com/d0ukan/DDM32-Plus/releases/download/v1.0.0-beta.9/DDM32Plus-3.0.0-alpha.4-windows-x86_64.zip",
+      "sha256": "8c1c89353f630fb98be5a4827659b49e058003fdf18c713779d5dec170e73db2",
+      "size": 11121042,
+      "notes": {
+        "tr": "Arama kaydında istatistik satırı; alfa.",
+        "en": "Search log stats line; alpha."
+      }
+    }
+  }
+}

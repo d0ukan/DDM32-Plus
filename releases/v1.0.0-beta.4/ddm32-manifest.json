@@ -1,0 +1,36 @@
+{
+  "format": "ddm32-manifest/1",
+  "repo": "d0ukan/DDM32-Plus",
+  "release": "v1.0.0-beta.4",
+  "created_utc": "2026-11-21T02:43:46Z",
+  "firmware": [
+    {
+      "version": "1.0.0-beta.4",
+      "channel": "beta",
+      "file": "ddm32-plus-1.0.0-beta.4.zip",
+      "url": "https://github.com/d0ukan/DDM32-Plus/releases/download/v1.0.0-beta.4/ddm32-plus-1.0.0-beta.4.zip",
+      "sha256": "b1c39c11d8b8ca8a78a9d10fb6ba5aa89768580b5ff1d32715c18f47c3d5b2db",
+      "size": 582019,
+      "application_sha256": "73490b9238128537889f378f789dee5dc65a50229b36726946b95faa8202dd08",
+      "application_size": 837952,
+      "settings_format": 1,
+      "codeplug_format": 1,
+      "min_compatible_version": "1.0.0-beta.1",
+      "notes": {
+        "tr": "Veri paketleri (RadioID, hava bandı), son çağrılar, DMR cross-band, Mic-E, APRS istasyon sayfası, hava bandı izleme, 3D şelale, hızlı arama ve tarama, kanal silme, NAC ondalık, DMR ses tanılaması.",
+        "en": "Data packs (RadioID, air band), last calls, DMR cross-band, Mic-E, APRS station page, air watch, 3D waterfall, faster search and ring, delete channel, NAC in decimal, DMR audio diagnostics."
+      }
+    }
+  ],
+  "app_net": {
+    "version": "2.0.0-beta.1",
+    "file": "DDM32Plus-win-2.0.0-beta.1.zip",
+    "url": "https://github.com/d0ukan/DDM32-Plus/releases/download/v1.0.0-beta.4/DDM32Plus-win-2.0.0-beta.1.zip",
+    "sha256": "4d339126918855735941914ed353965abd7cbd9917930eccc23f0eb0a991bdee",
+    "size": 58284381,
+    "notes": {
+      "tr": "Yeni Windows programı (C#): kurulum programı, Türkçe/English, veri paketleri, hızlı güncelleme.",
+      "en": "New Windows programmer (C#): installer, Turkish/English, data packs, quick update."
+    }
+  }
+}

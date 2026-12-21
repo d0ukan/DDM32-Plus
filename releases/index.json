@@ -1,0 +1,193 @@
+{
+  "format": "ddm32-web-releases/1",
+  "generated_utc": "2026-12-21T06:51:11Z",
+  "key_id": "dda8c4a85c4600df",
+  "releases": [
+    {
+      "dir": "v1.2.3-app3.2.1",
+      "release": "v1.2.3-app3.2.1",
+      "schema": "current",
+      "created_utc": "2026-12-17T16:48:05Z",
+      "versions": [
+        "1.2.3"
+      ],
+      "zips": [
+        "ddm32-plus-1.2.3.zip"
+      ]
+    },
+    {
+      "dir": "v1.2.3",
+      "release": "v1.2.3",
+      "schema": "current",
+      "created_utc": "2026-11-30T22:13:20Z",
+      "versions": [
+        "1.2.3"
+      ],
+      "zips": []
+    },
+    {
+      "dir": "v1.2.2",
+      "release": "v1.2.2",
+      "schema": "current",
+      "created_utc": "2026-11-27T15:54:39Z",
+      "versions": [
+        "1.2.2"
+      ],
+      "zips": [
+        "ddm32-plus-1.2.2.zip"
+      ]
+    },
+    {
+      "dir": "v1.2.1",
+      "release": "v1.2.1",
+      "schema": "current",
+      "created_utc": "2026-11-26T23:45:08Z",
+      "versions": [
+        "1.2.1"
+      ],
+      "zips": [
+        "ddm32-plus-1.2.1.zip"
+      ]
+    },
+    {
+      "dir": "v1.2.0",
+      "release": "v1.2.0",
+      "schema": "current",
+      "created_utc": "2026-11-26T12:54:46Z",
+      "versions": [
+        "1.2.0"
+      ],
+      "zips": []
+    },
+    {
+      "dir": "v1.1.0",
+      "release": "v1.1.0",
+      "schema": "current",
+      "created_utc": "2026-11-26T03:45:30Z",
+      "versions": [
+        "1.1.0"
+      ],
+      "zips": []
+    },
+    {
+      "dir": "v1.0.6",
+      "release": "v1.0.6",
+      "schema": "current",
+      "created_utc": "2026-11-25T23:03:18Z",
+      "versions": [
+        "1.0.6"
+      ],
+      "zips": []
+    },
+    {
+      "dir": "v1.0.5",
+      "release": "v1.0.5",
+      "schema": "current",
+      "created_utc": "2026-11-25T18:59:25Z",
+      "versions": [
+        "1.0.5"
+      ],
+      "zips": []
+    },
+    {
+      "dir": "v1.0.4",
+      "release": "v1.0.4",
+      "schema": "current",
+      "created_utc": "2026-11-25T04:08:44Z",
+      "versions": [
+        "1.0.4"
+      ],
+      "zips": []
+    },
+    {
+      "dir": "v1.0.1",
+      "release": "v1.0.1",
+      "schema": "current",
+      "created_utc": "2026-11-23T22:45:41Z",
+      "versions": [
+        "1.0.1"
+      ],
+      "zips": []
+    },
+    {
+      "dir": "v1.0.0",
+      "release": "v1.0.0",
+      "schema": "current",
+      "created_utc": "2026-11-23T02:37:54Z",
+      "versions": [
+        "1.0.0"
+      ],
+      "zips": []
+    },
+    {
+      "dir": "v1.0.0-beta.9",
+      "release": "v1.0.0-beta.9",
+      "schema": "current",
+      "created_utc": "2026-11-23T00:48:45Z",
+      "versions": [
+        "1.0.0-beta.9"
+      ],
+      "zips": []
+    },
+    {
+      "dir": "v1.0.0-beta.8",
+      "release": "v1.0.0-beta.8",
+      "schema": "current",
+      "created_utc": "2026-11-22T19:10:08Z",
+      "versions": [
+        "1.0.0-beta.8"
+      ],
+      "zips": []
+    },
+    {
+      "dir": "v1.0.0-beta.6",
+      "release": "v1.0.0-beta.6",
+      "schema": "current",
+      "created_utc": "2026-11-21T15:05:37Z",
+      "versions": [
+        "1.0.0-beta.6"
+      ],
+      "zips": []
+    },
+    {
+      "dir": "v1.0.0-beta.4",
+      "release": "v1.0.0-beta.4",
+      "schema": "current",
+      "created_utc": "2026-11-21T02:43:46Z",
+      "versions": [
+        "1.0.0-beta.4"
+      ],
+      "zips": []
+    },
+    {
+      "dir": "v1.0.0-beta.3",
+      "release": "v1.0.0-beta.3",
+      "schema": "current",
+      "created_utc": "2026-11-20T17:30:41Z",
+      "versions": [
+        "1.0.0-beta.3"
+      ],
+      "zips": []
+    },
+    {
+      "dir": "v1.0.0-beta.2",
+      "release": "v1.0.0-beta.2",
+      "schema": "current",
+      "created_utc": "2026-11-20T16:32:55Z",
+      "versions": [
+        "1.0.0-beta.2"
+      ],
+      "zips": []
+    },
+    {
+      "dir": "v1.0.0-beta.1",
+      "release": "v1.0.0-beta.1",
+      "schema": "legacy",
+      "created_utc": "2026-11-20T08:32:51Z",
+      "versions": [
+        "1.0.0-beta.1"
+      ],
+      "zips": []
+    }
+  ]
+}

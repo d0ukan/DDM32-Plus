@@ -1,0 +1,52 @@
+{
+  "format": "ddm32-manifest/1",
+  "repo": "d0ukan/DDM32-Plus",
+  "release": "v1.1.0",
+  "created_utc": "2026-11-26T03:45:30Z",
+  "firmware": [
+    {
+      "version": "1.1.0",
+      "channel": "stable",
+      "file": "ddm32-plus-1.1.0.zip",
+      "url": "https://github.com/d0ukan/DDM32-Plus/releases/download/v1.1.0/ddm32-plus-1.1.0.zip",
+      "sha256": "809cc9c1d1d496e74a5b8a54701b079ef83dbc302f040eaf9e7ff8f1bab882f8",
+      "size": 593543,
+      "application_sha256": "4c6e06d0ee810d7c20f1326948536f52e782c14edd02850b71e6c6642193d955",
+      "application_size": 854972,
+      "settings_format": 1,
+      "codeplug_format": 1,
+      "min_compatible_version": "1.0.0-beta.1",
+      "notes": {
+        "tr": "Firmware 1.1.0 (yalnızca bilgisayarda denendi, telsizde çalıştırılmadı): Türkiye haritası, röle listesi ve havaalanları program flash'ından veri çipindeki bir harita paketine taşındı (~40 KB yer açıldı). Önce programlayıcıyı 3.2.0'a güncelleyin: harita paketini o yazar. Paket yoksa harita, Röleler ve Havaalanları \"harita paketini yükleyin\" der; çapraz bant ve DOTA listedeki röle frekanslarını yine reddeder. RadioID paketiniz (192 KB'a kadar) korunur.",
+        "en": "Firmware 1.1.0 (host-tested only, not run on the radio): the Turkey map, the repeater list and the airfields moved from program flash into a map pack on the data chip (about 40 KB freed). Update the programmer to 3.2.0 first: it writes the map pack. Without the pack the map, Repeaters and Airfields say \"load the map pack\"; cross-band and DOTA still refuse every listed repeater frequency. Your RadioID pack (up to 192 KB) is kept."
+      },
+      "ref_pack": {
+        "schema": 1,
+        "version": "1.1.0",
+        "file": "ddm32-ref-1.1.0.dpk",
+        "url": "https://github.com/d0ukan/DDM32-Plus/releases/download/v1.1.0/ddm32-ref-1.1.0.dpk",
+        "sha256": "3b1161e939cecfc0eca05591fdb7af1f3ba4a6225d1e7d0632282e279415ea63",
+        "size": 50724,
+        "pack_type": 3,
+        "pack_format": 1,
+        "dir_version": 1,
+        "coord_crc": "0x056b6a10",
+        "date": "20261119",
+        "min_firmware": "1.1.0"
+      }
+    }
+  ],
+  "app_rs": {
+    "windows-x86_64": {
+      "version": "3.2.0",
+      "file": "DDM32Plus-3.2.0-windows-x86_64.zip",
+      "url": "https://github.com/d0ukan/DDM32-Plus/releases/download/v1.1.0/DDM32Plus-3.2.0-windows-x86_64.zip",
+      "sha256": "55dfd1274136a39388c6f1a7ed54c72c32fe719775fe19ea7a969417ef0da1a3",
+      "size": 13340643,
+      "notes": {
+        "tr": "Programlayıcı 3.2.0: firmware 1.1'in harita paketini yazar (kurulu DDM32 Plus'ta önce paket, stok yazılımdan önce firmware), paketi firmware gibi denetler, kendi oluşturduğunuz harita paketini sormadan değiştirmez ve 192 KB'tan büyük RadioID paketlerini reddeder.",
+        "en": "Programmer 3.2.0: writes the map pack of firmware 1.1 (pack first over an installed DDM32 Plus, firmware first from stock), checks it like the firmware, never replaces a map pack you built yourself without asking, and refuses RadioID packs over 192 KB."
+      }
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "format": "ddm32-manifest/1",
+  "repo": "d0ukan/DDM32-Plus",
+  "release": "v1.2.2",
+  "created_utc": "2026-11-27T15:54:39Z",
+  "firmware": [
+    {
+      "version": "1.2.2",
+      "channel": "stable",
+      "file": "ddm32-plus-1.2.2.zip",
+      "url": "https://github.com/d0ukan/DDM32-Plus/releases/download/v1.2.2/ddm32-plus-1.2.2.zip",
+      "sha256": "163ff19f0d19ccfec562fdd3cbb3954447f110e65fe4f4c80101fb4b706ec0b3",
+      "size": 598706,
+      "application_sha256": "0b6d16e082be38dc7e71cab2d91da8008197fe53faab3d3d65e4f703fb4140df",
+      "application_size": 862880,
+      "settings_format": 1,
+      "codeplug_format": 1,
+      "min_compatible_version": "1.0.0-beta.1",
+      "notes": {
+        "tr": "Firmware 1.2.2 (yalnızca bilgisayarda denendi, telsizde çalıştırılmadı): Araçlar > ISS ile ISS'in FM rölesi üzerinden konuşabilirsiniz. 1 tuşu 145.800 ses / SSTV, 145.825 APRS ve 437.800 röle arasında geçer; röle seçiliyken OK geçişi VFO'da takip eder (RX 437.800, TX 145.990, 67.0 Hz, Doppler düzeltmeli) ve PTT ile konuşulur. Programlayıcı 3.2.0 1.2.2 harita paketini yazar.",
+        "en": "Firmware 1.2.2 (host-tested only, not run on the radio): Tools > ISS can talk through the ISS FM repeater. Key 1 cycles 145.800 voice / SSTV, 145.825 APRS and 437.800 repeater; with the repeater, OK tracks the pass in the VFO (RX 437.800, TX 145.990 with 67.0 Hz, Doppler corrected) and PTT talks. Programmer 3.2.0 writes the 1.2.2 map pack."
+      },
+      "ref_pack": {
+        "schema": 1,
+        "version": "1.2.2",
+        "file": "ddm32-ref-1.2.2.dpk",
+        "url": "https://github.com/d0ukan/DDM32-Plus/releases/download/v1.2.2/ddm32-ref-1.2.2.dpk",
+        "sha256": "7338754efb23b510d1ce115291f999c9d13035dcef2d6bd8f8f4197f1d7a7b92",
+        "size": 50724,
+        "pack_type": 3,
+        "pack_format": 1,
+        "dir_version": 1,
+        "coord_crc": "0x056b6a10",
+        "date": "20261119",
+        "min_firmware": "1.2.2"
+      }
+    }
+  ],
+  "app_rs": {
+    "windows-x86_64": {
+      "version": "3.2.0",
+      "file": "DDM32Plus-3.2.0-windows-x86_64.zip",
+      "url": "https://github.com/d0ukan/DDM32-Plus/releases/download/v1.2.2/DDM32Plus-3.2.0-windows-x86_64.zip",
+      "sha256": "55dfd1274136a39388c6f1a7ed54c72c32fe719775fe19ea7a969417ef0da1a3",
+      "size": 13340643,
+      "notes": {
+        "tr": "Programlayıcı 3.2.0: firmware 1.1'in harita paketini yazar (kurulu DDM32 Plus'ta önce paket, stok yazılımdan önce firmware), paketi firmware gibi denetler, kendi oluşturduğunuz harita paketini sormadan değiştirmez ve 192 KB'tan büyük RadioID paketlerini reddeder.",
+        "en": "Programmer 3.2.0: writes the map pack of firmware 1.1 (pack first over an installed DDM32 Plus, firmware first from stock), checks it like the firmware, never replaces a map pack you built yourself without asking, and refuses RadioID packs over 192 KB."
+      }
+    }
+  }
+}

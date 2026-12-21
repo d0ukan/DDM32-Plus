@@ -1,0 +1,52 @@
+{
+  "format": "ddm32-manifest/1",
+  "repo": "d0ukan/DDM32-Plus",
+  "release": "v1.2.0",
+  "created_utc": "2026-11-26T12:54:46Z",
+  "firmware": [
+    {
+      "version": "1.2.0",
+      "channel": "stable",
+      "file": "ddm32-plus-1.2.0.zip",
+      "url": "https://github.com/d0ukan/DDM32-Plus/releases/download/v1.2.0/ddm32-plus-1.2.0.zip",
+      "sha256": "c3532626a69c7c53005d7708facb06e9337e6c64231e6ee6fa1ae84bd3428d87",
+      "size": 597855,
+      "application_sha256": "1a29ef2a93cbbe88d0c7c761185ebfaea0c3579409d70ba460107d8723056673",
+      "application_size": 861704,
+      "settings_format": 1,
+      "codeplug_format": 1,
+      "min_compatible_version": "1.0.0-beta.1",
+      "notes": {
+        "tr": "Firmware 1.2.0 (yalnızca bilgisayarda denendi, telsizde çalıştırılmadı): otomatik havaalanı ve röle taraması (Araçlar > Hava tarama / Röle tarama veya basılı rakam). Harita paketi ve GPS ile en yakın altı röle (FM ve DMR, 60 km) ya da havaalanı frekansı (100 km, ATIS hariç) izlenir ve yolda giderken güncellenir. PTT duyduğunuz kanala konuşur; hava bandı kanalları yalnızca dinler. Programlayıcı 3.2.0 1.2.0 harita paketini yazar.",
+        "en": "Firmware 1.2.0 (host-tested only, not run on the radio): auto airfield scan and auto repeater scan (Tools > Air scan / Repeater scan, or a held digit). With the map pack and a GPS fix the six nearest repeaters (FM and DMR, 60 km) or airfield frequencies (100 km, no ATIS) are watched and follow you as you drive. PTT talks on the letter you hear; air letters stay receive only. Programmer 3.2.0 writes the 1.2.0 map pack."
+      },
+      "ref_pack": {
+        "schema": 1,
+        "version": "1.2.0",
+        "file": "ddm32-ref-1.2.0.dpk",
+        "url": "https://github.com/d0ukan/DDM32-Plus/releases/download/v1.2.0/ddm32-ref-1.2.0.dpk",
+        "sha256": "3516e14920709b1ce528d04bc472d2c4f7572f07bab93c608b07cc43b0511902",
+        "size": 50724,
+        "pack_type": 3,
+        "pack_format": 1,
+        "dir_version": 1,
+        "coord_crc": "0x056b6a10",
+        "date": "20261119",
+        "min_firmware": "1.2.0"
+      }
+    }
+  ],
+  "app_rs": {
+    "windows-x86_64": {
+      "version": "3.2.0",
+      "file": "DDM32Plus-3.2.0-windows-x86_64.zip",
+      "url": "https://github.com/d0ukan/DDM32-Plus/releases/download/v1.2.0/DDM32Plus-3.2.0-windows-x86_64.zip",
+      "sha256": "55dfd1274136a39388c6f1a7ed54c72c32fe719775fe19ea7a969417ef0da1a3",
+      "size": 13340643,
+      "notes": {
+        "tr": "Programlayıcı 3.2.0: firmware 1.1'in harita paketini yazar (kurulu DDM32 Plus'ta önce paket, stok yazılımdan önce firmware), paketi firmware gibi denetler, kendi oluşturduğunuz harita paketini sormadan değiştirmez ve 192 KB'tan büyük RadioID paketlerini reddeder.",
+        "en": "Programmer 3.2.0: writes the map pack of firmware 1.1 (pack first over an installed DDM32 Plus, firmware first from stock), checks it like the firmware, never replaces a map pack you built yourself without asking, and refuses RadioID packs over 192 KB."
+      }
+    }
+  }
+}
