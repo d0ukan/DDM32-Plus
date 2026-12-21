@@ -3,9 +3,10 @@
 DDM32 Plus is a fork of Open25-DM32 Classic (r13) for the Baofeng DM-32UV. See the disclaimer in
 [README.md](README.md) before installing anything.
 
-## Unreleased
+## v1.2.4-beta.1 (2026-12-21, beta)
 
-Host-tested only; not yet run on the radio (docs/plus-radio-test.md LR-1 ... LR-8).
+Beta. **Not yet tried on the radio**: every change below is host-tested only (radio rows LR-1 ... LR-8 and SS-9 in
+docs/plus-radio-test.md). Settings and channels are unchanged (formats 1 / 1).
 
 - **Tools > Scan no longer crawls in a zone with many P25 channels.** The scan remembers, per P25 channel, the
   strength the radio reads there with nothing on the air (so it does not stop for 1.9 s on every P25 channel). It

@@ -36,6 +36,7 @@ Replacement firmware for the DM-32UV handheld. It adds many digital modes includ
 satellite tracking and dozens of tools. The radio runs in Turkish by default; English can be chosen.
 
 - **Latest release:** [v1.2.3-app3.2.1](https://github.com/d0ukan/DDM32-Plus/releases/tag/v1.2.3-app3.2.1) (2026-12-17): firmware 1.2.3, programmer 3.2.1.
+- **Beta:** [v1.2.4-beta.1](https://github.com/d0ukan/DDM32-Plus/releases/tag/v1.2.4-beta.1) (2026-12-21): Tools > Scan fix for zones with many P25 channels, Last calls replays several P25 calls, ğ ı ş in search. **Not yet tried on the radio.**
 - **How well tested:** a stable line since v1.0.0. Every feature passes host tests, but **many changes after 1.0.2 have
   not yet been fully tried on a radio**. [CHANGELOG.md](CHANGELOG.md) says per release what ran on a radio; the radio
   test list is [`docs/plus-radio-test.md`](docs/plus-radio-test.md).
@@ -56,14 +57,15 @@ More: the programmer [`rust/README.md`](rust/README.md) (source: [`rust/`](rust/
 [`win/README.md`](win/README.md) and [`win/docs/kullanim.md`](win/docs/kullanim.md), the old Python program
 [`pc/`](pc/) (its backups in `%LOCALAPPDATA%\DDM32Plus` are found by the new program).
 
-## Updating from the web (in testing)
+## Updating from the web (beta)
 
 [`web/`](web/) holds a page that updates an installed DDM32 Plus from the browser: it updates only a radio that
 **already runs DDM32 Plus**, in **Chrome or Edge** on a desktop computer (Web Serial). A first install from stock,
 backups and data packs stay with the Windows program.
 
-The page is **not published yet** and has not been tested on a radio yet. Until then use the Windows program above.
-Details: [`web/README.md`](web/README.md).
+The page is live as a beta: **https://d0ukan.github.io/DDM32-Plus/**. Reading, rewriting the same version and updating
+1.2.2 to 1.2.3 were tried on a real radio; a cable lost during a write has not been tried yet. If something goes wrong,
+recovery is with the Windows program; if in doubt, use it. Details: [`web/README.md`](web/README.md).
 
 ## What's in it?
 
