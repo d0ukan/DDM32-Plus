@@ -601,6 +601,35 @@ static void test_zonescan_p25_seed(void)
 			CHECK(a.slow60 <= 7u && a.slow_late == 0 && b.slow_restart == 0);
 	}
 	fx_rssi_jit = 0;
+	/* 1.2.4 (the owner's "Tools > Scan is slow" on 1.2.2 / 1.2.3): a zone with more P25 channels than the learned table
+	 * held (FS_P25_FLOORS 8, oldest replaced). Visited in turn, each channel's level was replaced before the scan came
+	 * back to it: every P25 stop a take (about 1.9 s) at every pass, for good. FS_P25_FLOORS_ALL: a level for every zone
+	 * position. The owner's codeplug holds 13 P25 channel tags. 48: its first pass of takes (about 90 s) still ends
+	 * before the first level's FS_P25_FLOOR_MS; past about 60 P25 channels in one zone it does not (not modelled here) */
+	{
+		static const uint16_t big[] = { 9, 13, 24, 48 };
+		for (unsigned z = 0; z < sizeof big / sizeof big[0]; z++) {
+			for (unsigned f = 0; f < 2; f++) {
+				zn_seed_t a = zn_seed_run(f != 0, big[z], big[z] > 24 ? 600000u : 300000u, 0);
+				printf("P25 seed (FS_P25_FLOORS_ALL %d) %u x P25, %s: %u slow stops at the start (the last ended %.1f s "
+				       "in), from 30 s %.1f ms a stop, slow stops after 60 s %u\n", FS_P25_FLOORS_ALL, (unsigned)big[z],
+				       f ? "fast" : "classic", a.slow60, a.slow_end / 1000.0, a.steady, a.slow_late);
+				if (FS_P25_SEED && FS_P25_FLOORS_ALL) {
+					if (big[z] <= 24) {
+						/* the start: about one take a channel; then quick stops (5 x P25: 53 / 152 ms) */
+						CHECK(a.slow60 <= big[z] + 2u && a.slow_late == 0);
+						CHECK(a.steady < (f ? 120.0 : 260.0));
+					} else {
+						/* 48 takes at about 1.9 s are about 90 s: the slow start runs past 60 s; then quick */
+						CHECK(a.slow60 + a.slow_late <= big[z] + 4u);
+					}
+				} else if (FS_P25_SEED && !FS_P25_FLOORS_ALL) {
+					/* the "before" build must still show the thrash: more P25 channels than the 8-entry table */
+					CHECK(a.slow_late > 0u && a.steady > 1000.0);
+				}
+			}
+		}
+	}
 	/* Real signals: overs caught, 3 seeds x 60 s each, from the scan's start (the overs begin 2-5 s in) */
 	static const struct { uint8_t zone, kind, pos; int16_t dbm; const char *name; } sig[] = {
 		{ 0, FX_P25, 2, -95, "5 x P25, P25 -95 dBm with frames on ch 3" },

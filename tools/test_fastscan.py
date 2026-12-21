@@ -17,7 +17,8 @@ a build (python3 tools/test_fastscan.py [engine|suites|upstream|model]):
 - zones (v1.0.2): a zone made on the radio against the stored "All channels" on the same model, with the codeplug's
   channel reads counted and charged a time on the radio task (tests/plus/test_zonescan_radio.inc); v1.0.3: the same
   model with the receiver's false carrier after a retune longer than 15 ms, built as v1.0.2 (before) and with the fix
-  (after); v1.0.4: the learned P25 strength's start, built as v1.0.3 (FS_P25_SEED 0) and as now."""
+  (after); v1.0.4: the learned P25 strength's start, built as v1.0.3 (FS_P25_SEED 0) and as now; 1.2.4: a level for
+  every zone position, built with 1.2.3's eight-entry table (FS_P25_FLOORS_ALL 0) and as now."""
 import os
 import re
 import shlex
@@ -179,10 +180,12 @@ def zones(ROOT, APP, OUT, host):
     # v1.0.3 (docs/scan-slow-2026-11-25.md): first v1.0.2's scan (FS_DIP_GUARD 0, the dip rows only: before), then the
     # fix (after) with every check
     # v1.0.4 (section 6 there): between them v1.0.3's learned P25 strength (FS_P25_SEED 0, the seed rows only: before)
-    for guard, seed in ((0, 0), (1, 0), (1, 1)):
-        name = f'test_radio_zonescan_{guard}{seed}'
+    # 1.2.4: v1.2.3's eight-entry P25 level table (FS_P25_FLOORS_ALL 0: before; its big-zone rows print, the rest checks)
+    for guard, seed, every in ((0, 0, 0), (1, 0, 0), (1, 1, 0), (1, 1, 1)):
+        name = f'test_radio_zonescan_{guard}{seed}{every}'
         argv = radio_argv(ROOT, APP, OUT, host, wrapper, name)
-        run([*argv, '-DCONFIG_SCAN_PRIO=1', f'-DFS_DIP_GUARD={guard}', f'-DFS_P25_SEED={seed}', '-lm'], cwd=host)
+        run([*argv, '-DCONFIG_SCAN_PRIO=1', f'-DFS_DIP_GUARD={guard}', f'-DFS_P25_SEED={seed}',
+             f'-DFS_P25_FLOORS_ALL={every}', '-lm'], cwd=host)
         run([OUT / name], cwd=host)
 
 

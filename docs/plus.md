@@ -1196,6 +1196,36 @@ without the resume delay. Model: dips of 25-45 ms 152 ms a stop classic, 53-94 m
 dip unchanged. `scanst.cost` gains DIPS and DIP_HOLDS. Host-tested only; radio rows SS-1..SS-3 in
 [plus-radio-test.md](plus-radio-test.md).
 
+### Many P25 channels in one zone (1.2.4 candidate, `FS_P25_FLOORS_ALL`)
+
+Owner's report on 1.2.2 / 1.2.3: "the channel scan in Tools is slow" (no more detail). Code reading found no scan
+change since 1.0.4 (`git log v1.0.4..v1.2.3 -- integration/radiofoundry/scanfast tools/plus_fastscan.py`: only the
+multi-watch ring's 32f354e) and nothing new on a quiet stop's path (1.1 / 1.2 added the map pack, auto scan, the
+Channels list cache: none runs per stop; 1.2.1's settings-chain cache makes each channel read cheaper). What the code
+does have is a size limit: the learned P25 levels of 1.0.3 / 1.0.4 (section "Scan held on the receiver's false
+carrier" and docs/scan-slow-2026-11-25.md 5-6) were kept for **8** P25 channels, the oldest replaced. In a zone with
+more P25 channels than that, visited in turn, each level is replaced before the scan comes back to its channel, so
+every P25 stop is a take again (the native receiver's 1.2 s with no frame plus the 0.7 s settle after the give back:
+about 1.9 s) at every pass, for good. The owner's codeplug holds 13 P25 channel tags (docs/scan-slow-2026-11-25.md 1);
+whether the slow zone is such a zone is **not proven** (radio row SS-9 says).
+
+Fix: one level for each zone position (`CODEPLUG_ZONE_MAX` 80 entries of 8 B, indexed by the position;
+`radio_scanfast.inc`, `scanfast.h` `FS_P25_FLOORS_ALL`, 0 builds 1.2.3's table). The rules (one-take learning, 10 dB
+mask, 120 s expiry and refresh, the drops) are unchanged; nothing is replaced any more. Host model
+(`test_zonescan_p25_seed`, strength read 53 dB high, nothing on the air, 300-600 s), 1.2.3 -> fix:
+
+| P25 channels in the zone | ms a stop from 30 s, fast / classic | slow stops after the first 60 s |
+|---|---|---|
+| 5 (fits the old table) | 53 / 152 -> the same | 0 -> 0 |
+| 9, 13, 24 | 1,929 / 1,929 -> 53-56 / 152-161 | 124 in 240 s -> 0 |
+| 48 | 1,926 -> 60 / 169 (first pass about 90 s) | 280 in 540 s -> 17 (the first pass's end) |
+
+Every other row of the zone model prints the same with and without the change. Limit: a zone of more than about 60
+P25 channels takes longer than the 120 s expiry for its first pass of takes, so its first levels expire before they
+are used and that zone stays slow at every pass (not modelled; All channels holds up to 80; a longer expiry would fix it,
+owner's choice). Cost: FLASH -60 B, static RAM +544 B (207,256 -> 207,800 B of 211,456; 3,656 B free, the 1,500 B floor
+kept). Host-tested only.
+
 ### Channels list speed (branch `chlag`, after v1.2.0)
 
 Owner's report on v1.2.0: Menu > Channels comes up late and the list lags while moving. Cause (upstream r13 code, no

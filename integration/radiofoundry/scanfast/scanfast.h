@@ -90,6 +90,14 @@
 #ifndef FS_P25_DROP_DB
 #define FS_P25_DROP_DB	10	/* hole hunt 1.0.4: 6 dropped the level on ordinary 2-3 dB jitter (the level is a stop's max) */
 #endif
+/* 1.2.4 (the owner's "Tools > Scan is slow" on 1.2.2 / 1.2.3): the learned P25 levels kept FS_P25_FLOORS (8) channels,
+ * the oldest replaced. In a zone with more P25 channels than that (the owner's codeplug holds 13) each level was
+ * replaced before the scan came back to its channel, so every P25 stop was a take again (about 1.9 s: the native
+ * receiver's 1.2 s with no frame and the 0.7 s settle after it) at every pass, for good. 1: a level for every zone
+ * position (CODEPLUG_ZONE_MAX, 8 B each), nothing replaced; 0: the 8-entry table (the host test's before) */
+#ifndef FS_P25_FLOORS_ALL
+#define FS_P25_FLOORS_ALL FS_P25_SEED
+#endif
 #define FS_SPAN_DIP_MS	30u	/* the quiet span after a dip reading (FM and the native modes): four readings 50-80 ms */
 
 enum { FS_M_FM, FS_M_DMR, FS_M_P25, FS_M_OTHER, FS_MODES };	/* P25 counts YSF (the native receiver's modes) */

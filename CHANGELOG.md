@@ -7,6 +7,13 @@ DDM32 Plus is a fork of Open25-DM32 Classic (r13) for the Baofeng DM-32UV. See t
 
 Host-tested only; not yet run on the radio (docs/plus-radio-test.md LR-1 ... LR-8).
 
+- **Tools > Scan no longer crawls in a zone with many P25 channels.** The scan remembers, per P25 channel, the
+  strength the radio reads there with nothing on the air (so it does not stop for 1.9 s on every P25 channel). It
+  remembered only 8 channels: in a zone with more P25 channels every P25 stop took about 1.9 s at every pass. Now
+  every channel of the zone is remembered: after one slow first pass a quiet P25 stop takes about 55 ms (fast) or
+  150 ms (classic) as in a small zone (zones up to about 60 P25 channels). RAM +544 B. Whether this is the slowness
+  reported on 1.2.2 / 1.2.3 is not yet proven on the radio (radio row SS-9).
+
 - **Turkish letters ğ ı ş in search and the small font.** The fold table (letters to plain ASCII) still mapped
   ğ ı ş Ğ İ Ş to d y p D Y P, as for Icelandic: on the T9 search keys "g" did not find "ğ", and the smallest font
   (5x8) would draw "Esenboda". They now fold to g i s G I S. The README airfield screenshot now shows these letters

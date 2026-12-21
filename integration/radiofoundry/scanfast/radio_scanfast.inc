@@ -75,13 +75,25 @@ static bool fsc_kind(const radio_sm_t *sm)
 // its tail, before its frames), the radio's false strength stays. The noise reading still counts as before, a stronger
 // signal still holds, and a take that hears frames (another talk group, a call) notes nothing and drops the note. Zone
 // scan only; the table is small (oldest replaced), cleared at each scan start
+// 1.2.4 (FS_P25_FLOORS_ALL): one level for each zone position, indexed by it (a zone with more P25 channels than the
+// small table thrashed it: every P25 stop a 1.9 s take at every pass)
+#if FS_P25_FLOORS_ALL
+#define FSC_FLOORS	CODEPLUG_ZONE_MAX
+typedef struct {
+	uint32_t until_ms;
+	int16_t dbm;
+	uint8_t takes;	// no-frame takes at about this strength (FS_P25_FLOOR_TAKES: in force)
+} fsc_floor_t;		// the zone position is its index (8 B)
+#else
+#define FSC_FLOORS	FS_P25_FLOORS
 typedef struct {
 	uint32_t until_ms;
 	uint16_t key;	// native_lab_scan_key: the zone position
 	int16_t dbm;
 	uint8_t takes;	// no-frame takes at about this strength (FS_P25_FLOOR_TAKES: in force)
 } fsc_floor_t;
-static fsc_floor_t fsc_floor[FS_P25_FLOORS];
+#endif
+static fsc_floor_t fsc_floor[FSC_FLOORS];
 static uint32_t fsc_p25_stop = 0xFFFFFFFFu;	// the stop (scan_t.steps) whose strongest strength is fsc_p25_dbm
 static int16_t fsc_p25_dbm;
 #if FS_P25_SEED
@@ -91,10 +103,15 @@ static uint32_t fsc_floor_serial;		// ... and codeplug_serial() then (an edit ma
 
 static fsc_floor_t *fsc_floor_find(uint16_t key, uint32_t now_ms)
 {
+#if FS_P25_FLOORS_ALL
+	fsc_floor_t *f = key < FSC_FLOORS ? &fsc_floor[key] : NULL;	// a VFO's key (0xFFF0 + n): none
+	return f != NULL && f->until_ms != 0 && (int32_t)(f->until_ms - now_ms) > 0 ? f : NULL;
+#else
 	for (unsigned i = 0; i < FS_P25_FLOORS; i++)
 		if (fsc_floor[i].until_ms != 0 && fsc_floor[i].key == key && (int32_t)(fsc_floor[i].until_ms - now_ms) > 0)
 			return &fsc_floor[i];
 	return NULL;
+#endif
 }
 
 static bool fsc_p25_here(const radio_sm_t *sm)
@@ -203,6 +220,11 @@ static void fsc_p25_given_back(radio_sm_t *sm, const radio_status_t *st, uint32_
 	} else if (f != NULL && level > f->dbm) {
 		return;		// stronger than the noted strength without a frame (a call's tail): the note stays
 	} else {
+#if FS_P25_FLOORS_ALL
+		if (key >= FSC_FLOORS)
+			return;		// not a zone position (a VFO)
+		f = &fsc_floor[key];	// its own slot: nothing else is replaced
+#else
 		fsc_floor_t *old = &fsc_floor[0];
 		for (unsigned i = 0; f == NULL && i < FS_P25_FLOORS; i++) {
 			if (fsc_floor[i].until_ms == 0 || (int32_t)(fsc_floor[i].until_ms - now_ms) <= 0) {
@@ -214,6 +236,7 @@ static void fsc_p25_given_back(radio_sm_t *sm, const radio_status_t *st, uint32_
 		if (f == NULL)
 			f = old;
 		f->key = key;
+#endif
 		f->dbm = level;
 		f->takes = add;
 	}
@@ -297,7 +320,7 @@ static void fsc_begin(radio_sm_t *sm, uint32_t now_ms)
 	// FS_P25_FLOOR_MS from now belongs to another clock (the host tests start theirs again): dropped too. A codeplug
 	// change since (a zone edited: other channels at these positions) drops them all
 	uint32_t serial = codeplug_serial();
-	for (unsigned i = 0; i < FS_P25_FLOORS; i++)
+	for (unsigned i = 0; i < FSC_FLOORS; i++)
 		if (fsc_floor_zone != fsc_zone || fsc_floor_serial != serial ||
 		    (int32_t)(fsc_floor[i].until_ms - now_ms) > (int32_t)FS_P25_FLOOR_MS)
 			fsc_floor[i].until_ms = 0;
