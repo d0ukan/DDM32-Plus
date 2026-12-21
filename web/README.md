@@ -1,9 +1,11 @@
-# DDM32 Plus web updater (v1, not yet tested on a radio)
+# DDM32 Plus web updater (v1, beta)
 
 A browser page that updates a DM-32UV that already runs DDM32 Plus over the programming cable (Web Serial). This is
 the complete v1: reading, checks, the write, the final verify, the restart, Turkish and English texts and a help
-block. **Nothing of it has run on a real radio yet**: it is tested only against the simulated radio in `test/` and
-clicked through in a browser without a port. Plan and checks table: `docs/web-flasher-plan.md`. The owner's radio
+block. **Beta, published at https://d0ukan.github.io/DDM32-Plus/ (branch `gh-pages`, site files only).** On the owner's
+radio (2026-12-21, CH340, Chrome) W1 read only, W2 same-version rewrite and W3 the update 1.2.2 -> 1.2.3 passed; a
+cable lost during the final check or a write (W4a/W4b) has not been tried yet. Recovery is with the Windows program.
+Plan and checks table: `docs/web-flasher-plan.md`. The owner's radio
 test (W1 read only, W2 same version, W3 real update (an upgrade; W3b downgrade optional), W4a cable pulled during the
 final check, W4b cable pulled mid-write (optional, later)): `docs/web-updater-radio-test.md`. "The Windows program"
 means the DDM32 Plus Rust programmer 3.2.x; the C# programmer is retired (CHANGELOG v1.0.4), and every Windows label the

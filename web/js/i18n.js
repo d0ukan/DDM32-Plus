@@ -11,8 +11,8 @@ const T = {
 	title: { tr: "DDM32 Plus web güncelleyici", en: "DDM32 Plus web updater" },
 	lang_switch: { tr: "English", en: "Türkçe" },
 	test_banner: {
-		tr: "DENEME SÜRÜMÜ: bu sayfa telsize yazar, ama henüz gerçek bir telsizde denenmedi. Emin değilseniz Windows programını kullanın.",
-		en: "TEST VERSION: this page writes to the radio, but it has not yet been tried on a real radio. If in doubt, use the Windows program.",
+		tr: "BETA: bu sayfa telsize yazar. Okuma, aynı sürümü yazma ve 1.2.2'den 1.2.3'e güncelleme gerçek bir telsizde denendi; yazma sırasında kablo kopması henüz denenmedi. Bir şey ters giderse onarım Windows programıyladır. Emin değilseniz Windows programını kullanın.",
+		en: "BETA: this page writes to the radio. Reading, rewriting the same version and updating 1.2.2 to 1.2.3 were tried on a real radio; a cable lost during a write has not been tried yet. If something goes wrong, recovery is with the Windows program. If in doubt, use the Windows program.",
 	},
 	only_plus: {
 		tr: "Yalnızca DDM32 Plus kurulu bir telsizi günceller. Stok yazılımdan ilk kurulum, yedek, geri yükleme ve veri paketleri için Windows programını kullanın.",
