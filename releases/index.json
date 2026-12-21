@@ -1,8 +1,20 @@
 {
   "format": "ddm32-web-releases/1",
-  "generated_utc": "2026-12-21T06:51:11Z",
+  "generated_utc": "2026-12-21T10:38:09Z",
   "key_id": "dda8c4a85c4600df",
   "releases": [
+    {
+      "dir": "v1.2.4-beta.1",
+      "release": "v1.2.4-beta.1",
+      "schema": "current",
+      "created_utc": "2026-12-21T10:32:56Z",
+      "versions": [
+        "1.2.4-beta.1"
+      ],
+      "zips": [
+        "ddm32-plus-1.2.4-beta.1.zip"
+      ]
+    },
     {
       "dir": "v1.2.3-app3.2.1",
       "release": "v1.2.3-app3.2.1",
@@ -45,9 +57,7 @@
       "versions": [
         "1.2.1"
       ],
-      "zips": [
-        "ddm32-plus-1.2.1.zip"
-      ]
+      "zips": []
     },
     {
       "dir": "v1.2.0",

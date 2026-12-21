@@ -293,6 +293,9 @@ function renderBundled() {
 		o.textContent = it ? `${it.e.version} (${channelText(it.e.channel)}, ${it.r.manifest.created_utc.slice(0, 10)})` : t("no_bundled");
 		return o;
 	}));
+	// preselect the newest stable release; a beta is offered but only chosen by hand
+	const stable = items.findIndex((it) => it.e.channel !== "beta");
+	if (stable > 0) sel.value = String(stable);
 	sel.disabled = !items.length;
 	state.bundledItems = items;
 }

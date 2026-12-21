@@ -1,0 +1,52 @@
+{
+  "format": "ddm32-manifest/1",
+  "repo": "d0ukan/DDM32-Plus",
+  "release": "v1.2.4-beta.1",
+  "created_utc": "2026-12-21T10:32:56Z",
+  "firmware": [
+    {
+      "version": "1.2.4-beta.1",
+      "channel": "beta",
+      "file": "ddm32-plus-1.2.4-beta.1.zip",
+      "url": "https://github.com/d0ukan/DDM32-Plus/releases/download/v1.2.4-beta.1/ddm32-plus-1.2.4-beta.1.zip",
+      "sha256": "1a64bf9679826e1642c14af0464393fd4f5c8e491c784931651ab86d10aafb88",
+      "size": 599109,
+      "application_sha256": "b6a9ff3e2050607ab6b9806a430f3b8477a7419b406010c31b5e88534eafb719",
+      "application_size": 863304,
+      "settings_format": 1,
+      "codeplug_format": 1,
+      "min_compatible_version": "1.0.0-beta.1",
+      "notes": {
+        "tr": "Beta. Telsizde henüz denenmedi: aşağıdakilerin hepsi yalnızca bilgisayarda test edildi.\n- Araçlar > Tarama: 8'den fazla P25 kanalı olan bir bölgede tarama her P25 kanalında yaklaşık 1,9 s duruyordu. Artık bölgedeki her kanalın boştaki seviyesi hatırlanıyor; ilk turdan sonra sessiz bir P25 kanalı hızlı geçilir. Bildirilen yavaşlığın sebebi bu mu, telsizde henüz kanıtlanmadı.\n- Araçlar > Son çağrılar: yalnızca en yenisi değil, son 8 saniyede tutulan birden çok P25 çağrısı dinlenebilir.\n- Aramada ve en küçük yazı tipinde ğ ı ş doğru: \"g\" tuşu \"ğ\"yi de bulur.\nAyarlar ve kanallar değişmedi.",
+        "en": "Beta. Not yet tried on the radio: everything below is host-tested only.\n- Tools > Scan: in a zone with more than 8 P25 channels the scan stopped about 1.9 s on every P25 channel. Now every channel of the zone keeps its learned quiet level; after the first pass a quiet P25 channel is passed quickly. Whether this is the reported slowness is not yet proven on the radio.\n- Tools > Last calls: several P25 calls held in the last 8 seconds can be replayed, not only the newest.\n- ğ ı ş are right in search and in the smallest font: the \"g\" key also finds \"ğ\".\nSettings and channels are unchanged."
+      },
+      "ref_pack": {
+        "schema": 1,
+        "version": "1.2.4-beta.1",
+        "file": "ddm32-ref-1.2.4-beta.1.dpk",
+        "url": "https://github.com/d0ukan/DDM32-Plus/releases/download/v1.2.4-beta.1/ddm32-ref-1.2.4-beta.1.dpk",
+        "sha256": "380ef136d16d571a86f1ac0bfc6055f9597e025a4086b694b6c4e9643ba50494",
+        "size": 50724,
+        "pack_type": 3,
+        "pack_format": 1,
+        "dir_version": 1,
+        "coord_crc": "0x056b6a10",
+        "date": "20261119",
+        "min_firmware": "1.2.4-beta.1"
+      }
+    }
+  ],
+  "app_rs": {
+    "windows-x86_64": {
+      "version": "3.2.1",
+      "file": "DDM32Plus-3.2.1-windows-x86_64.zip",
+      "url": "https://github.com/d0ukan/DDM32-Plus/releases/download/v1.2.4-beta.1/DDM32Plus-3.2.1-windows-x86_64.zip",
+      "sha256": "d16006d257fb6a42ca310b986eb8c207739ee0bec1a30514cd2ffefb2eec4e85",
+      "size": 13364357,
+      "notes": {
+        "tr": "Programlayıcı 3.2.1: pencere ekran kartının OpenGL'i ile açılamazsa (eski ya da eksik ekran kartı sürücüsü, sanal makine, bazı uzak masaüstleri) program artık kendini yazılım çiziciyle yeniden başlatır ve onu kullanmaya devam eder (geri dönmek için veri klasöründeki logs\\software-renderer dosyasını silin). Pencere yine açılamazsa ya da program çökerse, sessizce kapanmak yerine hatayı ve günlük dosyasını (logs\\startup.log veya logs\\crash.log) gösteren bir Windows hata kutusu çıkar. 3.2.0'ın hemen kapandığı bilgisayarda denenmedi; yalnızca bizim bilgisayarımızda ve sahte testlerle denendi.",
+        "en": "Programmer 3.2.1: if the window cannot open with the graphics card's OpenGL (an old or missing graphics driver, a virtual machine, some remote desktops), the program now restarts itself with the software renderer and keeps using it (delete logs\\software-renderer in the data folder to go back). If the window still cannot open, or the program crashes, a Windows error box shows the error and the log file (logs\\startup.log or logs\\crash.log) instead of closing without a word. Not tested on the PC where 3.2.0 closed at once; tested on our PC and with fakes only."
+      }
+    }
+  }
+}
