@@ -181,7 +181,7 @@ test("the real release zips open with the embedded key; a synthetic radio holdin
 		// planning the same version: no sector changes
 		const same = await planFor(live, pkg, checked.build);
 		assert.equal(same.plan.changedSectors, 0);
-		assert.deepEqual(same.warnings.map((w) => w.code), ["compat_same"]);
+		assert.deepEqual(same.warnings.map((w) => w.code), r.entry.channel === "beta" ? ["compat_beta", "compat_same"] : ["compat_same"]);
 	}
 	// a real update between two releases with different applications
 	const [a, b] = [all[0], all.at(-1)];
