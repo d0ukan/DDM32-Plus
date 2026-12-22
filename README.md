@@ -37,6 +37,8 @@ mod, harita, röle listesi, uydu takibi ve onlarca araç ekler. İngilizce aray�
 
 - **Son sürüm:** [v1.2.3-app3.2.1](https://github.com/d0ukan/DDM32-Plus/releases/tag/v1.2.3-app3.2.1) (2026-12-17): firmware 1.2.3, programlayıcı 3.2.1.
 - **Beta:** [v1.2.4-beta.1](https://github.com/d0ukan/DDM32-Plus/releases/tag/v1.2.4-beta.1) (2026-12-21): Araçlar > Tarama'da çok P25 kanallı bölge düzeltmesi, Son çağrılar'da birden çok P25 çağrısını dinleme, aramada ğ ı ş. **Telsizde henüz denenmedi.**
+- **Web'den güncelleme (beta):** **https://d0ukan.github.io/DDM32-Plus/**: yalnızca zaten DDM32 Plus çalışan bir
+  telsizi Chrome veya Edge ile günceller. Ayrıntı aşağıda.
 - **Ne kadar denendi:** v1.0.0'dan beri kararlı sürüm. Her özellik bilgisayarda testlerden geçer, ama **1.0.2'den
   sonraki birçok yenilik telsizde henüz tam denenmedi**. Hangi sürümde neyin telsizde denendiği
   [CHANGELOG.md](CHANGELOG.md) içinde; telsiz test listesi [`docs/plus-radio-test.md`](docs/plus-radio-test.md).
@@ -60,12 +62,13 @@ Daha fazlası: programlayıcı [`rust/README.md`](rust/README.md) (kaynak: [`rus
 ## Web'den güncelleme (beta)
 
 [`web/`](web/) klasöründe, kurulu bir DDM32 Plus'ı tarayıcıdan güncelleyen bir sayfa var: yalnızca **zaten DDM32 Plus
-çalışan** bir telsizi, bilgisayarda **Chrome veya Edge** ile (Web Serial) günceller. Stoktan ilk kurulum, yedek ve
-veri paketleri yine Windows programındadır.
+çalışan** bir telsizi, bilgisayarda **Chrome veya Edge** ile (Web Serial) günceller. Stoktan ilk kurulum, yedek, geri
+yükleme ve veri paketleri yine Windows programındadır.
 
 Sayfa beta olarak yayında: **https://d0ukan.github.io/DDM32-Plus/**. Okuma, aynı sürümü yazma ve 1.2.2'den 1.2.3'e
 güncelleme gerçek telsizde denendi; yazma sırasında kablo kopması henüz denenmedi. Bir şey ters giderse onarım Windows
-programıyladır; emin değilseniz onu kullanın. Ayrıntılar: [`web/README.md`](web/README.md).
+programıyladır; emin değilseniz onu kullanın. Sayfa açılıp boş kalırsa **Ctrl+Shift+R** ile yeniden yükleyin.
+Sayfa önce son kararlı sürümü seçer; 1.2.4-beta.1 listede var ama yalnızca elle seçilir. Ayrıntılar: [`web/README.md`](web/README.md).
 
 ## Neler var?
 

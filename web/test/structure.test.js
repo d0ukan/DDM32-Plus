@@ -132,14 +132,18 @@ test("network: the page fetches only its own files; no telemetry", async () => {
 	for (const [n, raw] of Object.entries(js)) {
 		const s = code(raw);
 		const fetches = s.match(/\bfetch\s*\(/g) || [];
-		if (n === "releases.js") assert.equal(fetches.length, 1);
+		// releases.js: the site's own files; boot.js: the page's own files again past the cache, once, when ui.js did not start
+		if (n === "releases.js" || n === "boot.js") assert.equal(fetches.length, 1);
 		else assert.equal(fetches.length, 0, `${n} calls fetch`);
 		assert.ok(!/https?:\/\//.test(s.replace(/`https:\/\/github\.com\/\$\{schema\.repo\}\/releases\/download\/`/g, "")), `${n} names a URL`);
 		assert.ok(!/sendBeacon|XMLHttpRequest|WebSocket|EventSource|localStorage|document\.cookie/.test(s), `${n} sends or stores data`);
+		// boot.js keeps one retry mark for the tab; no other file stores anything
+		if (n !== "boot.js") assert.ok(!/sessionStorage|indexedDB/.test(s), `${n} stores data`);
 	}
 	const html = await readFile(path.join(WEB, "index.html"), "utf8");
 	assert.ok(html.includes("connect-src 'self'"));
-	assert.ok(!/<script(?![^>]*src="js\/ui\.js")/.test(html));
+	// two scripts, both files: the module ui.js and the classic boot.js (no inline script)
+	assert.deepEqual([...html.matchAll(/<script\b[^>]*>/g)].map((m) => m[0]), ['<script src="js/boot.js" defer>', '<script type="module" src="js/ui.js">']);
 });
 
 test("every error code thrown in web/js has a Turkish and English text", async () => {
@@ -331,7 +335,7 @@ test("accessibility: the page language follows TR/EN; status levels are words, n
 	const html = await readFile(path.join(WEB, "index.html"), "utf8");
 	assert.match(html, /<html lang="tr">/);
 	// the static notice for a browser that cannot run the page is in both languages and is hidden at start
-	assert.match(html, /<div id="nostart"[\s\S]*?<p lang="tr">[\s\S]*?<p lang="en">/);
+	assert.match(html, /<div id="nostart"[^>]*>\s*<p lang="tr">Sayfa başlamadı\.[\s\S]*?<p lang="en">The page did not start\.[\s\S]*?<div id="nocache" hidden>\s*<p lang="tr">[\s\S]*?<p lang="en">/);
 	assert.match(ui.slice(ui.indexOf("async function start()")), /^[^]*?\$\("nostart"\)\.hidden = true;/);
 	// the port button and the file picker start disabled: only the start checks enable them
 	assert.match(html, /<button id="connect"[^>]*\bdisabled\b/);

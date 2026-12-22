@@ -83,6 +83,23 @@ manifest and `.sig` (also the legacy `ddm25-manifest.json` of 1.0.0-beta.1, for 
 zips of the newest 3 firmware versions, plus `index.json`. It verifies everything before writing; the page
 verifies it all again. Without `web/releases/` the page still works with hand-picked files.
 
+## Publish (gh-pages)
+
+The site on the `gh-pages` branch is built, not copied, so a returning visitor never mixes cached files of two
+deploys (GitHub Pages sends `max-age=600`):
+
+```sh
+node web/tools/build_site.mjs --out ../ddm32-site   # the gh-pages work tree (it must hold .nojekyll)
+node web/tools/fetch_releases.mjs --out ../ddm32-site/releases   # published GitHub releases only
+```
+
+`build_site.mjs` adds `?v=<version>` to the style sheet, both scripts and every module import (the version is a
+SHA-256 of the page files, so any change gives a new one, committed or not); nothing else in the
+files changes, and it leaves `releases/`, `README.md` and `.nojekyll` alone. The release files are fetched with
+`cache: "no-store"`. If a browser still keeps a stale or failed copy of a module, `js/boot.js` (a classic script, so it
+runs when the modules do not) fetches the page's own files once more past the cache and reloads once; if the page still
+does not start, it shows the "reload with Ctrl+Shift+R" line.
+
 ## Tests
 
 ```sh
