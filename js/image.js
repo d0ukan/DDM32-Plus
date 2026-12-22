@@ -4,8 +4,8 @@
 // :168-203, capacity :318-334), codec.rs parse_slot (:168-207), unit_image.rs detect (:201-269) and
 // fast_install.rs require_ddm32 (:28-42). Pure functions: no port, no DOM.
 
-import { crc32, equal, isBlank, sha256, u32le } from "./bytes.js";
-import { valueError } from "./errors.js";
+import { crc32, equal, isBlank, sha256, u32le } from "./bytes.js?v=229eac7a42ca01bf";
+import { valueError } from "./errors.js?v=229eac7a42ca01bf";
 
 export const START = 0xC000, SIZE = 0x100000, SECTOR = 4096, SLOT = 0xE8000;
 export const DATA_SIZE = 0x1000000;

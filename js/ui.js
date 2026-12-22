@@ -5,16 +5,16 @@
 // releases/), no telemetry. All radio logic is in flow.js and the modules under it; this page never sees the port's
 // writer or the write gate's plan (install-gate.js).
 
-import { sha256, toHex } from "./bytes.js";
-import { UpdateSession, recoveryKey } from "./flow.js";
-import { LEVEL_PREFIX, ed25519Line, environmentChecks, monitorFailureLines, releaseLines } from "./env.js";
-import { checkedMonitorImage } from "./guard.js";
-import { openGatedSerial, requestCablePort, serialErrorCode, serialSupported } from "./install-gate.js";
-import { errorText, getLang, has, setLang, t } from "./i18n.js";
-import { ROM_TIMING } from "./link-config.js";
-import { CURRENT, PUBLIC_KEY_ID, hasWebCryptoEd25519, sigName, verifyManifest } from "./manifest.js";
-import { openPackage } from "./package.js";
-import { fetchSiteBytes, loadReleaseSet } from "./releases.js";
+import { sha256, toHex } from "./bytes.js?v=229eac7a42ca01bf";
+import { UpdateSession, recoveryKey } from "./flow.js?v=229eac7a42ca01bf";
+import { LEVEL_PREFIX, ed25519Line, environmentChecks, monitorFailureLines, releaseLines } from "./env.js?v=229eac7a42ca01bf";
+import { checkedMonitorImage } from "./guard.js?v=229eac7a42ca01bf";
+import { openGatedSerial, requestCablePort, serialErrorCode, serialSupported } from "./install-gate.js?v=229eac7a42ca01bf";
+import { errorText, getLang, has, setLang, t } from "./i18n.js?v=229eac7a42ca01bf";
+import { ROM_TIMING } from "./link-config.js?v=229eac7a42ca01bf";
+import { CURRENT, PUBLIC_KEY_ID, hasWebCryptoEd25519, sigName, verifyManifest } from "./manifest.js?v=229eac7a42ca01bf";
+import { openPackage } from "./package.js?v=229eac7a42ca01bf";
+import { fetchSiteBytes, loadReleaseSet } from "./releases.js?v=229eac7a42ca01bf";
 
 const $ = (id) => document.getElementById(id);
 

@@ -13,11 +13,11 @@
 // install-gate.js, which drives this host's generic request() with its own fixed frames. Every frame goes out through
 // a GatedPort (install-gate.js), whose write gate and read-only allow-list refuse anything else anyway.
 
-import { be16, be32, concat, crc32, filled, find, hexSpaced, sleep, sum8, u32be, u32le, ascii } from "./bytes.js";
-import { FlashError, dumpError, frameError } from "./errors.js";
-import { decodeBlock } from "./lz4.js";
-import { LOAD_ADDR, ROM_BLOCK, ROM_REPLY, SSI_DATA, SSI_PROG } from "./guard.js";
-import { ROM_TIMING } from "./link-config.js";
+import { be16, be32, concat, crc32, filled, find, hexSpaced, sleep, sum8, u32be, u32le, ascii } from "./bytes.js?v=229eac7a42ca01bf";
+import { FlashError, dumpError, frameError } from "./errors.js?v=229eac7a42ca01bf";
+import { decodeBlock } from "./lz4.js?v=229eac7a42ca01bf";
+import { LOAD_ADDR, ROM_BLOCK, ROM_REPLY, SSI_DATA, SSI_PROG } from "./guard.js?v=229eac7a42ca01bf";
+import { ROM_TIMING } from "./link-config.js?v=229eac7a42ca01bf";
 
 export const SECTOR = 4096, WINDOW = 16, PACK = 16;
 export const OK = 0x05, BAD_SUM = 0x0A, BAD_OP = 0x0B, TOO_LONG = 0x0E;

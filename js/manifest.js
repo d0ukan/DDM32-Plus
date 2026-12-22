@@ -9,9 +9,9 @@
 // Ed25519 too, it must also accept. A signature passes only when every available verifier accepts it, so this page
 // never accepts a signature the Rust/Python/C# programs refuse.
 
-import { fromHex, sha256, toHex } from "./bytes.js";
-import { valueError } from "./errors.js";
-import * as ed from "./ed25519.js";
+import { fromHex, sha256, toHex } from "./bytes.js?v=229eac7a42ca01bf";
+import { valueError } from "./errors.js?v=229eac7a42ca01bf";
+import * as ed from "./ed25519.js?v=229eac7a42ca01bf";
 
 export const PUBLIC_KEY_HEX = "70fce9e822ac07f0787a991795b27ab7650f35dfc83bcd7ef0ad550fa675b411";
 export const PUBLIC_KEY_ID = "dda8c4a85c4600df";

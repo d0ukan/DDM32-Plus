@@ -11,9 +11,9 @@
 // connection parameters. Only js/install-gate.js may create or hold a transport: every frame goes through its write
 // gate and read-only allow-list first (tests/structure.test.js checks that no other module imports this one).
 
-import { concat, sleep } from "./bytes.js";
-import { FlashError } from "./errors.js";
-import { CABLE_FILTERS, SERIAL_OPTIONS, SIGNALS_AFTER_OPEN } from "./link-config.js";
+import { concat, sleep } from "./bytes.js?v=229eac7a42ca01bf";
+import { FlashError } from "./errors.js?v=229eac7a42ca01bf";
+import { CABLE_FILTERS, SERIAL_OPTIONS, SIGNALS_AFTER_OPEN } from "./link-config.js?v=229eac7a42ca01bf";
 
 export const BAUD = SERIAL_OPTIONS.baudRate;
 export { CABLE_FILTERS };

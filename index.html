@@ -7,8 +7,9 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>DDM32 Plus web</title>
-<link rel="stylesheet" href="style.css">
-<script type="module" src="js/ui.js"></script>
+<link rel="stylesheet" href="style.css?v=229eac7a42ca01bf">
+<script src="js/boot.js?v=229eac7a42ca01bf" defer></script>
+<script type="module" src="js/ui.js?v=229eac7a42ca01bf"></script>
 </head>
 <body>
 <header>
@@ -20,6 +21,10 @@
 	<div id="nostart" class="warn" role="status">
 		<p lang="tr">Sayfa başlamadı. Bilgisayarda güncel Chrome veya Edge kullanın, JavaScript açık olsun; sayfayı dosya olarak değil, https ile resmi adresinden veya kendi bilgisayarınızda 127.0.0.1 adresiyle açın. Olmazsa Windows programını kullanın.</p>
 		<p lang="en">The page did not start. Use an up-to-date Chrome or Edge on a computer with JavaScript on; open the page over https at its official address or on your own computer at 127.0.0.1, not as a file. Otherwise use the Windows program.</p>
+		<div id="nocache" hidden>
+			<p lang="tr"><strong>Güncel Chrome veya Edge kullanıyorsanız tarayıcı sayfanın eski bir kopyasını tutuyor olabilir: Ctrl+Shift+R (Mac'te Cmd+Shift+R) ile yeniden yükleyin.</strong></p>
+			<p lang="en"><strong>If you use an up-to-date Chrome or Edge, the browser may hold an old copy of the page: reload with Ctrl+Shift+R (Cmd+Shift+R on a Mac).</strong></p>
+		</div>
 	</div>
 	<p class="banner" data-t="test_banner"></p>
 	<p data-t="only_plus"></p>

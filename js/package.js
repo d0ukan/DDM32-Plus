@@ -5,11 +5,11 @@
 // the application equal the signed application) and signed_manifest.rs release_gate (:183-189).
 // Where the files came from is not trusted: the signature is always checked here.
 
-import { sha256 } from "./bytes.js";
-import { valueError } from "./errors.js";
-import { CURRENT, LEGACY, PUBLIC_KEY_HEX, verifyManifest } from "./manifest.js";
-import { unzip } from "./zip.js";
-import { SLOT, START } from "./image.js";
+import { sha256 } from "./bytes.js?v=229eac7a42ca01bf";
+import { valueError } from "./errors.js?v=229eac7a42ca01bf";
+import { CURRENT, LEGACY, PUBLIC_KEY_HEX, verifyManifest } from "./manifest.js?v=229eac7a42ca01bf";
+import { unzip } from "./zip.js?v=229eac7a42ca01bf";
+import { SLOT, START } from "./image.js?v=229eac7a42ca01bf";
 
 export const PACKAGE_FILES = ["rfoundry_dm32.bin", "rfoundry_dm32.json", "rfoundry_dm32.map"];
 export const CODEC_SYMBOLS = [

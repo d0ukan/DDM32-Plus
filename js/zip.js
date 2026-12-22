@@ -6,8 +6,8 @@
 // A small zip reader for release packages: stored or deflated entries (the browser's DecompressionStream
 // "deflate-raw", Chrome 103+ and Node 18+). Every member's CRC-32 is checked.
 
-import { crc32 } from "./bytes.js";
-import { valueError } from "./errors.js";
+import { crc32 } from "./bytes.js?v=229eac7a42ca01bf";
+import { valueError } from "./errors.js?v=229eac7a42ca01bf";
 
 export const MAX_ZIP = 64 << 20;
 export const MAX_MEMBER = 64 << 20;	// rust releases/mod.rs MAX_PACKAGE_MEMBER

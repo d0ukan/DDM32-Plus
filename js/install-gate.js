@@ -22,13 +22,13 @@
 // plan and the transport's writer are private to this module (a WeakMap and closures); tests/structure.test.js checks
 // that no other module imports transport.js or builds these frames.
 
-import { be32, concat, equal, filled, isBlank, le32, sha256, sleep } from "./bytes.js";
-import { FlashError, dumpError, valueError } from "./errors.js";
-import { ReadOnlyGuard, SSI_PROG } from "./guard.js";
-import { DATA_SIZE, SECTOR, SIZE, SLOT, START, changedSectors, makePlan, slotCheck, withApplication } from "./image.js";
-import { SERIAL_OPTIONS } from "./link-config.js";
-import { packet } from "./monitor.js";
-import { CABLE_FILTERS, SerialTransport, requestCablePort, serialErrorCode, serialSupported } from "./transport.js";
+import { be32, concat, equal, filled, isBlank, le32, sha256, sleep } from "./bytes.js?v=229eac7a42ca01bf";
+import { FlashError, dumpError, valueError } from "./errors.js?v=229eac7a42ca01bf";
+import { ReadOnlyGuard, SSI_PROG } from "./guard.js?v=229eac7a42ca01bf";
+import { DATA_SIZE, SECTOR, SIZE, SLOT, START, changedSectors, makePlan, slotCheck, withApplication } from "./image.js?v=229eac7a42ca01bf";
+import { SERIAL_OPTIONS } from "./link-config.js?v=229eac7a42ca01bf";
+import { packet } from "./monitor.js?v=229eac7a42ca01bf";
+import { CABLE_FILTERS, SerialTransport, requestCablePort, serialErrorCode, serialSupported } from "./transport.js?v=229eac7a42ca01bf";
 
 export { CABLE_FILTERS, requestCablePort, serialErrorCode, serialSupported };
 

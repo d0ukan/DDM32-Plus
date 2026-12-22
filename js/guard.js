@@ -12,8 +12,8 @@
 //
 // This module holds no port: install-gate.js is the only module that opens the serial transport.
 
-import { be32, concat, sha256, sum8, u32be } from "./bytes.js";
-import { FlashError } from "./errors.js";
+import { be32, concat, sha256, sum8, u32be } from "./bytes.js?v=229eac7a42ca01bf";
+import { FlashError } from "./errors.js?v=229eac7a42ca01bf";
 
 export const RAM_MONITOR_SHA256 = "eae5b98615d67ba465061c84a5fb209a902333dc700671ce4ca69a05eb4aaee9";
 export const RAM_MONITOR_SIZE = 7784;

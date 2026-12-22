@@ -14,12 +14,12 @@
 //   9. the restart, only after the verification passed (install-gate.js restartRadio)
 // Every write and the restart are in install-gate.js; this file only calls it.
 
-import { equal, sha256 } from "./bytes.js";
-import { valueError } from "./errors.js";
-import { DATA_SIZE, SIZE, checkChips, detect, identifyBuild, makePlan, readLooksWrong, requireDdm32, slotCheck, withApplication } from "./image.js";
-import { prepareInstall, restartRadio, runInstall } from "./install-gate.js";
-import { compatibility, needsExtraConfirm } from "./manifest.js";
-import { DM32_BOARD, MonitorHost } from "./monitor.js";
+import { equal, sha256 } from "./bytes.js?v=229eac7a42ca01bf";
+import { valueError } from "./errors.js?v=229eac7a42ca01bf";
+import { DATA_SIZE, SIZE, checkChips, detect, identifyBuild, makePlan, readLooksWrong, requireDdm32, slotCheck, withApplication } from "./image.js?v=229eac7a42ca01bf";
+import { prepareInstall, restartRadio, runInstall } from "./install-gate.js?v=229eac7a42ca01bf";
+import { compatibility, needsExtraConfirm } from "./manifest.js?v=229eac7a42ca01bf";
+import { DM32_BOARD, MonitorHost } from "./monitor.js?v=229eac7a42ca01bf";
 
 export class ReadOnlySession {
 	// port: a GatedPort (install-gate.js); monitorImage: the pinned monitor, already hash-checked by the gate

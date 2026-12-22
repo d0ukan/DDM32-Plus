@@ -6,8 +6,8 @@
 //   - the firmware choice: the bundled zips (the user may also pick files by hand).
 // Only the site's own files are fetched (same origin, no redirects, no cache).
 
-import { valueError } from "./errors.js";
-import { CURRENT, LEGACY, PUBLIC_KEY_HEX, isSafeFileName, sigName, verifyManifest } from "./manifest.js";
+import { valueError } from "./errors.js?v=229eac7a42ca01bf";
+import { CURRENT, LEGACY, PUBLIC_KEY_HEX, isSafeFileName, sigName, verifyManifest } from "./manifest.js?v=229eac7a42ca01bf";
 
 export const INDEX_FORMAT = "ddm32-web-releases/1";
 export const MAX_INDEX = 256 << 10;
