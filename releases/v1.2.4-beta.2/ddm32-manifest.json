@@ -1,0 +1,52 @@
+{
+  "format": "ddm32-manifest/1",
+  "repo": "d0ukan/DDM32-Plus",
+  "release": "v1.2.4-beta.2",
+  "created_utc": "2026-12-27T22:50:09Z",
+  "firmware": [
+    {
+      "version": "1.2.4-beta.2",
+      "channel": "beta",
+      "file": "ddm32-plus-1.2.4-beta.2.zip",
+      "url": "https://github.com/d0ukan/DDM32-Plus/releases/download/v1.2.4-beta.2/ddm32-plus-1.2.4-beta.2.zip",
+      "sha256": "fb3873e04cb343645fbdc6ad248be153d23ddf4809b8894e3bbee8838faa6b25",
+      "size": 599209,
+      "application_sha256": "47599aa877597da9b58a16a33a54a0eccb7036dd389459e436234db73bc5dfb1",
+      "application_size": 863416,
+      "settings_format": 1,
+      "codeplug_format": 1,
+      "min_compatible_version": "1.0.0-beta.1",
+      "notes": {
+        "tr": "Beta. Telsizde henüz denenmedi: bu sürüm yalnızca bilgisayarda test edildi. 1.2.4-beta.1 ve önceki tüm sürümlerde bu iki hata var.\n- Programlama kablosundaki gürültü artık telsizi yayına geçiremez: PTT, kablonun seri hattıyla aynı ucu paylaşır; hattı düşük tutan gürültü 20 ms sonra tuşa basılmış sayılabiliyordu. Artık bu sürede gelen her bozuk karakter süreyi baştan başlatır; normal basış eskisi gibi yayına geçer (her zamanki 20 ms sonra). Güncelleyene kadar: programlama yapmadığınızda kabloyu çıkarın.\n- Yarım kalan bir programlama (CPS) isteği artık reddedilir: eskiden eksik baytlar sıfır sayılıp işleniyordu (yarım bir \"kaydet ve yeniden başlat\" telsizi yeniden başlatabilir, yarım bir veri başlığı istek arabelleğinin dışını okuyabilirdi). Normal kanal ve veri paketi yazma değişmedi.\n- Beta.1'deki değişiklikler de içinde: Araçlar > Tarama'da çok P25 kanallı bölge, Son çağrılar'da birden çok P25 çağrısı, aramada ğ ı ş.\nWeb güncelleyicide beta.1'den gelirken listeden 1.2.4-beta.2'yi elle seçin. Ayarlar ve kanallar değişmedi.",
+        "en": "Beta. Not yet tried on the radio: this release is host-tested only. 1.2.4-beta.1 and every earlier release have both bugs.\n- Noise on the programming cable can no longer key the transmitter: PTT shares its pin with the cable's serial line, and noise that held the line low could count as a press after 20 ms. Now each garbled character in that time starts it over; a normal press keys as before (after the usual 20 ms). Until you update: unplug the programming cable when you are not programming.\n- A programming (CPS) request cut short is now refused: before, the missing bytes were taken as zeros (a cut \"save and reboot\" could reboot the radio, a cut data header could read past the request buffer). Normal channel and data pack writes are unchanged.\n- Includes beta.1's changes: Tools > Scan in zones with many P25 channels, several P25 calls in Last calls, ğ ı ş in search.\nIn the web updater, coming from beta.1, choose 1.2.4-beta.2 in the list by hand. Settings and channels are unchanged."
+      },
+      "ref_pack": {
+        "schema": 1,
+        "version": "1.2.4-beta.2",
+        "file": "ddm32-ref-1.2.4-beta.2.dpk",
+        "url": "https://github.com/d0ukan/DDM32-Plus/releases/download/v1.2.4-beta.2/ddm32-ref-1.2.4-beta.2.dpk",
+        "sha256": "380ef136d16d571a86f1ac0bfc6055f9597e025a4086b694b6c4e9643ba50494",
+        "size": 50724,
+        "pack_type": 3,
+        "pack_format": 1,
+        "dir_version": 1,
+        "coord_crc": "0x056b6a10",
+        "date": "20261119",
+        "min_firmware": "1.2.4-beta.2"
+      }
+    }
+  ],
+  "app_rs": {
+    "windows-x86_64": {
+      "version": "3.2.1",
+      "file": "DDM32Plus-3.2.1-windows-x86_64.zip",
+      "url": "https://github.com/d0ukan/DDM32-Plus/releases/download/v1.2.4-beta.2/DDM32Plus-3.2.1-windows-x86_64.zip",
+      "sha256": "d16006d257fb6a42ca310b986eb8c207739ee0bec1a30514cd2ffefb2eec4e85",
+      "size": 13364357,
+      "notes": {
+        "tr": "Programlayıcı 3.2.1: pencere ekran kartının OpenGL'i ile açılamazsa (eski ya da eksik ekran kartı sürücüsü, sanal makine, bazı uzak masaüstleri) program artık kendini yazılım çiziciyle yeniden başlatır ve onu kullanmaya devam eder (geri dönmek için veri klasöründeki logs\\software-renderer dosyasını silin). Pencere yine açılamazsa ya da program çökerse, sessizce kapanmak yerine hatayı ve günlük dosyasını (logs\\startup.log veya logs\\crash.log) gösteren bir Windows hata kutusu çıkar. 3.2.0'ın hemen kapandığı bilgisayarda denenmedi; yalnızca bizim bilgisayarımızda ve sahte testlerle denendi.",
+        "en": "Programmer 3.2.1: if the window cannot open with the graphics card's OpenGL (an old or missing graphics driver, a virtual machine, some remote desktops), the program now restarts itself with the software renderer and keeps using it (delete logs\\software-renderer in the data folder to go back). If the window still cannot open, or the program crashes, a Windows error box shows the error and the log file (logs\\startup.log or logs\\crash.log) instead of closing without a word. Not tested on the PC where 3.2.0 closed at once; tested on our PC and with fakes only."
+      }
+    }
+  }
+}
