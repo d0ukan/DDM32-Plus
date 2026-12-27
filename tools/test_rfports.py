@@ -52,6 +52,11 @@ def main():
     build('dmrDataServiceTest')
     build('aprsRadioTest')
     fm_copy()
+    # Third round (rfports3): the shared PTT's noise hold (sharedPttTest) and a CPS request cut short (cpsTest, and
+    # cpsFastTest for the engine it shares)
+    build('sharedPttTest')
+    build('cpsTest')
+    build('cpsFastTest')
     print('rfports host tests: passed')
 
 

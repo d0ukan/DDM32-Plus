@@ -21,7 +21,10 @@ The task-side additions in hrc7000_dmr.c and dmr_glue.c go to flash (.flashfunc)
 files in RAM whole, and RAM is the Plus image's scarce resource.
 
 Second round (prepare_rfports2, branch rfports2): f5d2fd1, 18fdd29, 3d5940b (the idea), f4b19e9 (the keying gate),
-22b27e8; see its docstring."""
+22b27e8; see its docstring.
+
+Third round (prepare_rfports3, upstream survey 2026-12-28): 3af56784 (shared PTT noise), dc2b5234 (a CPS request cut
+short); see its docstring."""
 
 ON = '#if CONFIG_RF_FIXES\n'
 
@@ -335,6 +338,7 @@ def prepare_rfports(transform, install):
     prepare_rfports_cc_any(transform)  # d1a7ae4 (branch dmrs3)
     prepare_rfports_bs_direct(transform)  # 2093f64 (branch dmrs3)
     prepare_rfports2(transform)
+    prepare_rfports3(transform)
 
 
 def prepare_rfports_tests(transform):
@@ -1550,4 +1554,213 @@ static void test_rx_bs_direct_call(void)
 }
 #endif
 
+'''
+
+
+def prepare_rfports3(transform):
+    """RadioFoundry (MIT, The RadioFoundry Authors) fixes of 2026-12-09..12, adapted to the pin, every hunk under
+    CONFIG_RF_FIXES (docs/plus.md "Upstream RadioFoundry fixes"; upstream survey 2026-12-28 section 1):
+
+    - 3af56784 (#1525, issue #877, Joshua Fuller): noise on the programming cable could key the transmitter. PTT
+      shares the pin with the cable's serial line; the gate looked at flagged (bad) characters only once a press was
+      reported, so noise that read low on every key scan pressed after the 20 ms hold. The hold now counts only quiet
+      low time: each flagged character during it starts the hold over (and counts in `ignored`). A held key grounds
+      the line, so after its break and bounce nothing more arrives: a real press keys once its contact has settled.
+      The held-press and settle rules are unchanged; the worst case is a press delayed by its own bounce.
+    - dc2b5234 (#1790, Spencer Fowler): a CPS request still short of its header's length was handled at the stall
+      (CPS_STALL_MS) on the zeros behind what came: a cut `X 2` header wrapped `req_len - 8u` so the copy read past
+      req[] into the pending sector, a cut `C 6` read as `C 6 0` (save and reboot), a cut `X 1` prepared another sector,
+      a lone `C` read as `C 0` (programming mode). At the stall such a request is now refused ('-', counted in
+      `refused`), and a cut `X` request also drops the pending sector. A data write whose 8-byte header came whole is
+      still taken with the data that came; gap-terminated requests (C 2, C P, D) are unchanged. Our programmers (Rust,
+      Windows) always send each request whole in one write, and the web updater does not speak CPS."""
+    transform('drivers/input/sharedptt/shared_ptt.c', [
+        ('\tif (s->state == SHARED_PTT_PRESSED) {\n\t\tuint16_t flagged = (uint16_t)line->flagged;\n',
+         '\tuint16_t flagged = (uint16_t)line->flagged;\n\tif (s->state == SHARED_PTT_PRESSED) {\n'),
+        ('\tif (s->state == SHARED_PTT_UP) {\n\t\ts->state = SHARED_PTT_LOW;\n\t\ts->low_ms = now_ms;\n\t}\n',
+         '\tif (s->state == SHARED_PTT_UP) {\n\t\ts->state = SHARED_PTT_LOW;\n\t\ts->low_ms = now_ms;\n'
+         + ON +
+         '\t\ts->flagged = flagged;\n'
+         '\t} else if (flagged != s->flagged) {\n'
+         '\t\t// RadioFoundry 3af56784 (#877): a character on the low line is the press\'s own break or bounce, or noise\n'
+         '\t\t// on the cable. A held key grounds the line, so the hold counts only quiet low time: noise never presses\n'
+         '\t\ts->ignored++;\n'
+         '\t\ts->low_ms = now_ms;\n'
+         '\t\ts->flagged = flagged;\n'
+         '#endif\n'
+         '\t}\n'),
+        ('\ts->low_ms = now_ms;\t// the settle time runs from the report, however late the scan\n'
+         '\ts->flagged = (uint16_t)line->flagged;\n',
+         '\ts->low_ms = now_ms;\t// the settle time runs from the report, however late the scan\n'
+         '\ts->flagged = flagged;\n'),
+    ])
+    transform('drivers/input/sharedptt/shared_ptt.h', [
+        ('\tuint32_t ignored;\t// scans with the pin low inside the quiet time or while the radio transmitted (diagnostics)\n',
+         '\tuint32_t ignored;\t// scans with the pin low inside the quiet time or while the radio transmitted (diagnostics);\n'
+         '\t\t\t\t// with CONFIG_RF_FIXES also each flagged character during the hold, which starts it over\n'
+         '\t\t\t\t// (RadioFoundry 3af56784: the hold counts only quiet low time, so cable noise never presses)\n'),
+    ])
+    transform('tests/host/sharedPttTest.c', [
+        ('\t// A press held when the radio keys stays held while it transmits: the key grounds the line, nothing arrives. '
+         'Its own\n',
+         PTT_TESTS + '\t// A press held when the radio keys stays held while it transmits: the key grounds the line, '
+         'nothing arrives. Its own\n'),
+    ])
+    transform('core/cps/cps_openfw.c', [
+        ('\nstatic void handle(size_t n)\n{\n',
+         '\n' + ON +
+         '// RadioFoundry dc2b5234 (#1790): a data write (W/X 2, 4, 7) whose 8-byte header came whole: its length field can\n'
+         '// be trusted and clipped to what came\n'
+         'static bool data_header_whole(void)\n'
+         '{\n'
+         '\treturn (req[0] == \'W\' || req[0] == \'X\') && (req[1] == 2 || req[1] == 4 || req[1] == 7) && req_len >= 8;\n'
+         '}\n'
+         '\n'
+         '// A request whose header is cut short at the stall is refused, never handled: the missing header fields would read\n'
+         '// as zeros, so a cut C 6 would reboot, a cut X 1 would prepare another sector and a cut X 2 would wrap its length\n'
+         '// check. The pending sector is dropped, as on a refused X 1 or X 3\n'
+         'static void cut_short(void)\n'
+         '{\n'
+         '\tstats.requests++;\n'
+         '\tstats.last = req[0];\n'
+         '\tstats.session = true;\n'
+         '\tif (req[0] == \'X\') {\n'
+         '\t\tdrop_sector();\n'
+         '\t}\n'
+         '\trefuse();\n'
+         '}\n'
+         '#endif\n'
+         '\nstatic void handle(size_t n)\n{\n'),
+        ('\t\t\thandle(req_len);\t// gap-terminated, or incomplete for too long: whatever came is the request\n',
+         ON +
+         '\t\t\tif (n < 0 || data_header_whole()) {\n'
+         '\t\t\t\thandle(req_len);\t// gap-terminated, or a data write whose data stopped short: whatever came\n'
+         '\t\t\t} else {\n'
+         '\t\t\t\tcut_short();\t// RadioFoundry dc2b5234: a header cut short is refused\n'
+         '\t\t\t}\n'
+         '#else\n'
+         '\t\t\thandle(req_len);\t// gap-terminated, or incomplete for too long: whatever came is the request\n'
+         '#endif\n'),
+    ])
+    transform('tests/host/cpsTest.c', [
+        ('\nint main(void)\n{\n', '\n' + CPS_TESTS + '\nint main(void)\n{\n'),
+        ('\ttest_stray_reboot();\n', '\ttest_stray_reboot();\n' + ON + '\ttest_cut_headers();\n#endif\n'),
+    ])
+
+
+PTT_TESTS = ON + r'''	// RadioFoundry 3af56784 (issue #877): noise on the cable's line with the radio idle. A 3 kHz square, each half too
+	// long for a character at the radio's baud rate, gives about 3 flagged characters a millisecond and no good byte;
+	// the key scan, in step with the square, reads the low half every time. The hold counts only quiet low time, so
+	// noise never presses, late scans or not
+	shared_ptt_t n = { 0 };
+	CHECK(!gate(&n, false, true, 0, 1000400));
+	uint32_t last = 1000400;
+	for (uint32_t t = 1000410; t < 1003000; ) {
+		flagged += 3u * (t - last);
+		last = t;
+		uint32_t scans = rnd(10) == 0 ? 2u + rnd(3) : 1u;	// a late task catches up in the same millisecond
+		for (uint32_t i = 0; i < scans; i++) {
+			CHECK(!gate(&n, true, true, 0, t));
+		}
+		t += 10u + (rnd(4) == 0 ? rnd(10) : 0u);
+	}
+	// The same at one flagged character a scan, from a high read of its own
+	CHECK(!gate(&n, false, true, 0, 1003000));
+	for (uint32_t t = 1003010; t < 1005000; t += 10) {
+		flagged++;
+		CHECK(!gate(&n, true, true, 0, t));
+	}
+	CHECK(n.noise_releases == 0u);	// never pressed, so never released by noise
+	CHECK(n.ignored > 400u);	// each scan the noise held back counts as ignored
+	// The noise ends with the line idle high; a press then keys after the usual hold
+	CHECK(!gate(&n, false, true, 0, 1005000));
+	CHECK(press_after(&n, true, 0, 1005010, 10, 100) == SHARED_PTT_HOLD_MS);
+	CHECK(!gate(&n, false, true, 0, 1005200));
+	// A press with contact bounce, the cable in but silent: the break before the first low scan, bounce characters
+	// 10 ms in. It keys once the line has been quiet for the hold, and stays keyed while the radio transmits
+	CHECK(!gate(&n, false, true, 0, 1005900));
+	flagged++;	// the break
+	CHECK(!gate(&n, true, true, 0, 1006000));
+	flagged += 2u;	// bounce
+	CHECK(!gate(&n, true, true, 0, 1006010));
+	CHECK(!gate(&n, true, true, 0, 1006020));
+	CHECK(gate(&n, true, true, 0, 1006010 + SHARED_PTT_HOLD_MS));
+	keyed = true;
+	for (uint32_t t = 1006040; t < 1066040; t += 10) {
+		CHECK(gate(&n, true, true, 0, t));
+	}
+	keyed = false;
+	CHECK(!gate(&n, false, true, 0, 1066050));
+	// A clean press whose break lands just after the first low scan: one scan more
+	CHECK(!gate(&n, true, true, 0, 1066100));
+	flagged++;
+	CHECK(!gate(&n, true, true, 0, 1066110));
+	CHECK(!gate(&n, true, true, 0, 1066120));
+	CHECK(gate(&n, true, true, 0, 1066130));
+	CHECK(!gate(&n, false, true, 0, 1066200));
+#endif
+
+'''
+
+CPS_TESTS = ON + r'''// RadioFoundry dc2b5234 (#1790): a request whose header is cut short is refused at the stall, never handled on the
+// zeros behind it; a complete request afterwards works as before
+static void test_cut_headers(void)
+{
+	cps_stats_t st;
+	uint8_t d[32];
+	memset(d, 0x3C, sizeof(d));
+	cps_get_stats(&st);
+	uint32_t refused0 = st.refused;
+
+	// A cut X 2 header, two lengths (the second with a length byte of 0x08: 2048 bytes, past req[] on the old engine):
+	// '-', the pending sector dropped, the flash unchanged
+	static const size_t cut[] = { 5, 7 };
+	for (unsigned i = 0; i < 2; i++) {
+		uint8_t before[4096];
+		memcpy(before, sim_flash_data + 0x9000, sizeof(before));
+		CHECK(x_prepare(0x9));
+		uint8_t r[7] = { 'X', 2, 0, 0, 0x90, 0x00, 0x08 };
+		request(r, cut[i], 0);
+		CHECK(is_nak());
+		cps_get_stats(&st);
+		CHECK(!st.pending);
+		CHECK(!x_data(0x9000, d, 32, 0));
+		CHECK(!x_commit());
+		CHECK(memcmp(before, sim_flash_data + 0x9000, sizeof(before)) == 0);
+	}
+
+	// A cut X 1 (one of its three sector bytes): no sector prepared. On the old engine the missing bytes read as zeros
+	// and sector 0, a writable one, was prepared and acknowledged
+	uint8_t x1[3] = { 'X', 1, 0 };
+	request(x1, sizeof(x1), 0);
+	CHECK(is_nak());
+	cps_get_stats(&st);
+	CHECK(!st.pending);
+	CHECK(!x_commit());
+
+	// A cut C 6 in programming mode: not "C 6 0", no save and reboot
+	int before = reboots;
+	CHECK(control(0, 0));
+	uint8_t c6[2] = { 'C', 6 };
+	request(c6, sizeof(c6), 0);
+	CHECK(is_nak());
+	cps_feed(NULL, 0, now);
+	CHECK(reboots == before);
+
+	// A lone C: not "C 0", so programming mode does not start and a C 6 1 after it is still ignored
+	now += CPS_SESSION_MS + 10;
+	uint8_t c[1] = { 'C' };
+	request(c, sizeof(c), 0);
+	CHECK(is_nak());
+	CHECK(control(6, 1));
+	cps_feed(NULL, 0, now);
+	CHECK(reboots == before);
+
+	cps_get_stats(&st);
+	CHECK(st.refused - refused0 >= 6u);	// two cut X 2, X 1, C 6, C; plus the data and commits refused after them
+	// A complete prepare, data and commit afterwards: written as before
+	CHECK(x_prepare(0x9) && x_data(0x9000, d, 32, 0) && x_commit());
+	CHECK(memcmp(sim_flash_data + 0x9000, d, 32) == 0);
+}
+#endif
 '''

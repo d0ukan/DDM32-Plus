@@ -5392,6 +5392,30 @@ measurement our outer deviation would be the DMR bytes' own, about 1820 Hz (101 
 Unmeasured on the owner's unit: an SDR check of our P25 TX outer deviation (row RF-6) settles it; if it comes out
 low, the fix belongs in the native path (scale the modulation bytes there), not in a port of 577c242.
 
+### Third round (2026-12-28, upstream survey of that day)
+
+Same switch, `prepare_rfports3` in `tools/plus_rfports.py`. Both were bugs in our tree by reading the code; neither was
+reproduced on our radio.
+
+| RadioFoundry | Problem here | Our change |
+|---|---|---|
+| `3af56784` (#1525, issue #877) noise on the programming cable keys TX | PTT shares its pin with the cable's serial line. The gate looked at flagged (bad) characters only after a press was reported, so noise that reads low on every key scan pressed after the 20 ms hold | `shared_ptt.c`: each flagged character during the hold starts it over (counted in `ignored`); the hold counts only quiet low time. A held key grounds the line, so after its break and bounce nothing more arrives. The held-press and settle rules are unchanged: the worst case is a press delayed by its own bounce (about one scan) |
+| `dc2b5234` (#1790) a CPS request cut short is handled on zeros | At the stall (50 ms) a request still short of its header was handled with zeros for the missing bytes: a cut `X 2` header wrapped `req_len - 8u` and the copy read past `req[]` into the pending sector; a cut `C 6` meant save and reboot; a cut `X 1` prepared another sector; a lone `C` started programming mode | `cps_openfw.c`: at the stall such a request is refused (`-`, counted in `refused`), a cut `X` also drops the pending sector. A data write whose 8-byte header came whole is still taken with the data that came; gap-terminated requests (C 2, C P, D) and the fast codeplug protocol (`cps_fast.c`) are unchanged |
+
+Our programmers (Rust, Windows) always send each CPS request whole in one write (`rust/crates/ddm32-core/src/radio/cps.rs`,
+`win/src/DDM32Plus.Core/Radio/CpsPack.cs`); the web updater speaks only to the ROM monitor. A refused `C` answers `-`,
+the same byte as a done `C`, as before.
+
+Host tests (`tools/test_rfports.py`): `sharedPttTest` gains upstream's noise cases (a 3 kHz square, one flagged
+character a scan, late scans; a bouncing press; a clean press), `cpsTest` gains `test_cut_headers` (cut `X 2` at two
+lengths, cut `X 1`, cut `C 6` in programming mode, a lone `C`, then a normal write); `cpsFastTest` runs with the
+switch on too. With the fix lines neutralised both fail (PTT: noise keys; CPS: UBSan index out of bounds of `req`,
+and without the sanitizer the cut requests are acknowledged, reboot or start programming mode). Radio rows RF-13 and
+RF-14 in [plus-radio-test.md](plus-radio-test.md).
+
+Budget (`--plus --public --stack-check --verify-rebuild`): FLASH 863,304 -> 863,416 B (+112), RAM 207,800 B
+(unchanged), zero warnings, forced rebuild identical.
+
 ## Pre-release hole hunt: transmit safety (branch `txsafe`)
 
 From the beta.7 hole hunt (`docs/holehunt-beta7.md` in the lab repo, items A1, B2, B3, B4, B7, B16). Rule now: **every
