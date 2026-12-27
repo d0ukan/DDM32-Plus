@@ -11,7 +11,8 @@ docs/plus-radio-test.md). Settings and channels are unchanged (formats 1 / 1).
 
 - **Noise on the programming cable can no longer key the transmitter.** PTT shares its pin with the cable's serial
   line; noise that kept the line low could count as a press after 20 ms. Now each garbled character during that time
-  starts it over, so only a quiet, held key presses. A normal press keys as before (RadioFoundry 3af56784).
+  starts it over, so only a quiet, held key presses. A normal press keys as before, after the usual 20 ms
+  (RadioFoundry 3af56784). Until you update: unplug the programming cable when you are not programming.
 - **A CPS request cut short is refused** instead of being carried out with zeros for the missing bytes (a cut
   "save and reboot" or "prepare sector" request, or a cut data header that could read past the request buffer).
   Normal codeplug and data pack writes are unchanged (RadioFoundry dc2b5234).
