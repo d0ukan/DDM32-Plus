@@ -3,9 +3,11 @@
 DDM32 Plus is a fork of Open25-DM32 Classic (r13) for the Baofeng DM-32UV. See the disclaimer in
 [README.md](README.md) before installing anything.
 
-## Unreleased
+## v1.2.4-beta.2 (2026-12-28, beta)
 
-Host-tested only; **not yet tried on the radio** (rows RF-13 and RF-14 in docs/plus-radio-test.md).
+Beta: v1.2.4-beta.1 plus two safety fixes. Both bugs are in v1.2.4-beta.1 and every earlier release. Host-tested
+only; **not yet tried on the radio** (rows RF-13 and RF-14, and beta.1's LR-1 ... LR-8 and SS-9, in
+docs/plus-radio-test.md). Settings and channels are unchanged (formats 1 / 1).
 
 - **Noise on the programming cable can no longer key the transmitter.** PTT shares its pin with the cable's serial
   line; noise that kept the line low could count as a press after 20 ms. Now each garbled character during that time

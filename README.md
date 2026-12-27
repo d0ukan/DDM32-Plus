@@ -36,7 +36,7 @@ DM-32UV telsizinin içindeki yazılımın yerine geçen, baştan sona Türkçe b
 mod, harita, röle listesi, uydu takibi ve onlarca araç ekler. İngilizce arayüz de seçilebilir.
 
 - **Son sürüm:** [v1.2.3-app3.2.1](https://github.com/d0ukan/DDM32-Plus/releases/tag/v1.2.3-app3.2.1) (2026-12-17): firmware 1.2.3, programlayıcı 3.2.1.
-- **Beta:** [v1.2.4-beta.1](https://github.com/d0ukan/DDM32-Plus/releases/tag/v1.2.4-beta.1) (2026-12-21): Araçlar > Tarama'da çok P25 kanallı bölge düzeltmesi, Son çağrılar'da birden çok P25 çağrısını dinleme, aramada ğ ı ş. **Telsizde henüz denenmedi.**
+- **Beta:** [v1.2.4-beta.2](https://github.com/d0ukan/DDM32-Plus/releases/tag/v1.2.4-beta.2) (2026-12-28): kablodaki gürültü artık PTT'ye basamaz; yarım kalan CPS isteği reddedilir (iki hata da önceki tüm sürümlerde var). Beta.1'den: Araçlar > Tarama'da çok P25 kanallı bölge düzeltmesi, Son çağrılar'da birden çok P25 çağrısını dinleme, aramada ğ ı ş. **Telsizde henüz denenmedi.**
 - **Web'den güncelleme (beta):** **https://d0ukan.github.io/DDM32-Plus/**: yalnızca zaten DDM32 Plus çalışan bir
   telsizi Chrome veya Edge ile günceller. Ayrıntı aşağıda.
 - **Ne kadar denendi:** v1.0.0'dan beri kararlı sürüm. Her özellik bilgisayarda testlerden geçer, ama **1.0.2'den
@@ -68,7 +68,7 @@ yükleme ve veri paketleri yine Windows programındadır.
 Sayfa beta olarak yayında: **https://d0ukan.github.io/DDM32-Plus/**. Okuma, aynı sürümü yazma ve 1.2.2'den 1.2.3'e
 güncelleme gerçek telsizde denendi; yazma sırasında kablo kopması henüz denenmedi. Bir şey ters giderse onarım Windows
 programıyladır; emin değilseniz onu kullanın. Sayfa açılıp boş kalırsa **Ctrl+Shift+R** ile yeniden yükleyin.
-Sayfa önce son kararlı sürümü seçer; 1.2.4-beta.1 listede var ama yalnızca elle seçilir. Ayrıntılar: [`web/README.md`](web/README.md).
+Sayfa önce son kararlı sürümü seçer; 1.2.4-beta.2 listede var ama yalnızca elle seçilir. Ayrıntılar: [`web/README.md`](web/README.md).
 
 ## Neler var?
 

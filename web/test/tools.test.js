@@ -85,6 +85,31 @@ test("synthetic sources: bad signature and a zip that does not match are left ou
 	}
 });
 
+test("zips: an older beta gives its place to a stable; its manifest stays", async () => {
+	const key = await testPublicHex();
+	const beta2 = await makeRelease("1.2.4-beta.2", { channel: "beta" }), beta1 = await makeRelease("1.2.4-beta.1", { channel: "beta" });
+	const s3 = await makeRelease("1.2.3"), s2 = await makeRelease("1.2.2"), s1 = await makeRelease("1.2.1");
+	const src = (dir, r) => ({
+		dir,
+		files: new Map(Object.entries({ [r.schema.manifestName]: r.manifestBytes, [`${r.schema.manifestName}.sig`]: r.sigBytes, [r.entry.file]: r.zipBytes })
+			.map(([k, v]) => [k, async () => v])),
+	});
+	const tmp = await mkdtemp(path.join(os.tmpdir(), "ddm32-web-"));
+	try {
+		// newest first (equal created_utc: the order given)
+		const { index } = await buildReleaseSite([src("b2", beta2), src("b1", beta1), src("s3", s3), src("s2", s2), src("s1", s1)],
+			{ outDir: path.join(tmp, "releases"), zips: 3, hexKey: key, log: () => {} });
+		const zipsOf = Object.fromEntries(index.releases.map((r) => [r.dir, r.zips]));
+		assert.deepEqual(zipsOf, { b2: [beta2.entry.file], b1: [], s3: [s3.entry.file], s2: [s2.entry.file], s1: [] });
+		// a beta that is not the newest (a stable after it) carries no zip either
+		const { index: i2 } = await buildReleaseSite([src("s3", s3), src("b1", beta1), src("s2", s2)],
+			{ outDir: path.join(tmp, "releases"), zips: 3, hexKey: key, log: () => {} });
+		assert.deepEqual(Object.fromEntries(i2.releases.map((r) => [r.dir, r.zips])), { s3: [s3.entry.file], b1: [], s2: [s2.entry.file] });
+	} finally {
+		await rm(tmp, { recursive: true, force: true });
+	}
+});
+
 test("network side: GET only, allowed hosts on every redirect, pagination", async () => {
 	const calls = [];
 	const resp = (status, body, headers = {}) => ({ status, ok: status >= 200 && status < 300, headers: { get: (k) => headers[k.toLowerCase()] ?? null }, arrayBuffer: async () => text(body).buffer });

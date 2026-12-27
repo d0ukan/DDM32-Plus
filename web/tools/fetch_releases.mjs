@@ -9,6 +9,7 @@
 //   node web/tools/fetch_releases.mjs                       read-only GETs to the public GitHub API and its assets
 //   node web/tools/fetch_releases.mjs --from-local pc/dist  from local release folders (release-*/), no network
 //   options: --out DIR (default web/releases), --zips N (newest distinct firmware versions with a zip, default 3)
+//   (a beta counts only while it is the newest release: an older beta's zip is left out, its manifest stays)
 //
 // Network use: only GET, no token, no cookies; only api.github.com, github.com and GitHub's release asset hosts.
 
@@ -120,6 +121,8 @@ export async function buildReleaseSite(sources, { outDir = DEFAULT_OUT, zips = 3
 		if (v.schema.legacy) continue;
 		for (const e of v.manifest.firmware) {
 			if (wantedVersions.has(e.version) || wantedVersions.size >= zips || !v.src.files.has(e.file)) continue;
+			// a beta's zip only while it is the newest: a beta with a newer release after it would take a stable's place
+			if (e.channel === "beta" && wantedVersions.size > 0) continue;
 			try {
 				const zipBytes = await v.src.files.get(e.file)(MAX_ZIP);
 				if (zipBytes.length !== e.size || (await sha256(zipBytes)) !== e.sha256) throw new Error("SHA-256 or size differs from the signed entry");

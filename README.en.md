@@ -36,7 +36,7 @@ Replacement firmware for the DM-32UV handheld. It adds many digital modes includ
 satellite tracking and dozens of tools. The radio runs in Turkish by default; English can be chosen.
 
 - **Latest release:** [v1.2.3-app3.2.1](https://github.com/d0ukan/DDM32-Plus/releases/tag/v1.2.3-app3.2.1) (2026-12-17): firmware 1.2.3, programmer 3.2.1.
-- **Beta:** [v1.2.4-beta.1](https://github.com/d0ukan/DDM32-Plus/releases/tag/v1.2.4-beta.1) (2026-12-21): Tools > Scan fix for zones with many P25 channels, Last calls replays several P25 calls, ğ ı ş in search. **Not yet tried on the radio.**
+- **Beta:** [v1.2.4-beta.2](https://github.com/d0ukan/DDM32-Plus/releases/tag/v1.2.4-beta.2) (2026-12-28): noise on the programming cable can no longer key the transmitter; a cut CPS request is refused (both bugs are in every earlier release). From beta.1: Tools > Scan fix for zones with many P25 channels, Last calls replays several P25 calls, ğ ı ş in search. **Not yet tried on the radio.**
 - **Updating from the web (beta):** **https://d0ukan.github.io/DDM32-Plus/**: updates only a radio that already runs
   DDM32 Plus, in Chrome or Edge. Details below.
 - **How well tested:** a stable line since v1.0.0. Every feature passes host tests, but **many changes after 1.0.2 have
@@ -68,7 +68,7 @@ backups, restore and data packs stay with the Windows program.
 The page is live as a beta: **https://d0ukan.github.io/DDM32-Plus/**. Reading, rewriting the same version and updating
 1.2.2 to 1.2.3 were tried on a real radio; a cable lost during a write has not been tried yet. If something goes wrong,
 recovery is with the Windows program; if in doubt, use it. If the page opens but stays empty, reload it with
-**Ctrl+Shift+R**. The page preselects the latest stable release; 1.2.4-beta.1 is listed but only chosen by hand. Details: [`web/README.md`](web/README.md).
+**Ctrl+Shift+R**. The page preselects the latest stable release; 1.2.4-beta.2 is listed but only chosen by hand. Details: [`web/README.md`](web/README.md).
 
 ## What's in it?
 
